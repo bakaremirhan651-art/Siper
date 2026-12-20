@@ -144,8 +144,6 @@ td .dot{display:inline-block;vertical-align:-4px;margin-right:8px;width:14px;hei
 .fire:active{background:#ff4b3a73}
 .reload{width:calc(var(--ring)*.74);height:calc(var(--ring)*.74);right:calc(var(--r) + 3vh + var(--ring) + 2.5vh);bottom:calc(var(--b) + 3vh)}
 .reload span{font-size:clamp(9px,2.6vh,12px);letter-spacing:.04em}
-.cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;border:2px solid #ff3b2fd0;border-radius:50%;box-shadow:0 0 0 1px #0006}
-.cross i{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:#ff3b2f}
 .wpn{position:absolute;right:calc(var(--wx,10)*1vw);bottom:calc(var(--wy,0)*1vh);width:calc(var(--ww,80)*1vh);transform-origin:92% 90%;transform:rotate(calc(var(--rot,25)*1deg));pointer-events:none;z-index:1;transition:opacity .15s;filter:drop-shadow(0 6px 10px #0008)}
 .wpn img{display:block;width:100%;height:auto;animation:sway 5s ease-in-out infinite}
 .wpn.kick img{animation:kick .14s ease-out}
@@ -318,7 +316,6 @@ td .dot{display:inline-block;vertical-align:-4px;margin-right:8px;width:14px;hei
   <div id="drones"></div>
   <div id="edges" class="edges"></div>
   <div class="scope"></div>
-  <div class="cross" aria-hidden="true"><i></i></div>
   <svg id="hitm" class="hitm" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 6l10 10M34 6L24 16M6 34l10-10M34 34L24 24" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>
   <div id="blood" class="blood"></div>
   <div id="wpn" class="wpn" aria-hidden="true"><img id="wpnImg" alt=""><i id="flash" class="flash"></i></div>
