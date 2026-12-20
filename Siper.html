@@ -387,56 +387,91 @@ const WPN_IMG={tabanca:'data:image/webp;base64,UklGRkR1AABXRUJQVlA4WAoAAAAQAAAAL
 const WPN_META={"tabanca": {"w": 560, "h": 424, "tip": 0.17}, "pompali": {"w": 560, "h": 117, "tip": 0.462}, "tufek": {"w": 560, "h": 289, "tip": 0.405}};
 const FP=(()=>{
 const defs=`<defs>
-<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34353a"/><stop offset=".55" stop-color="#17181b"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient>
-<linearGradient id="gl2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c2d31"/><stop offset="1" stop-color="#101113"/></linearGradient>
-<linearGradient id="mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#16171b"/><stop offset=".35" stop-color="#3b3e46"/><stop offset=".7" stop-color="#1d1f24"/><stop offset="1" stop-color="#0e0f12"/></linearGradient>
-<linearGradient id="pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cbbd9c"/><stop offset=".5" stop-color="#70664f"/><stop offset="1" stop-color="#3b3629"/></linearGradient>
-<radialGradient id="ln" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#7fb6e8"/><stop offset=".5" stop-color="#1c3f63"/><stop offset="1" stop-color="#07131f"/></radialGradient>
+<linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4c53"/><stop offset=".35" stop-color="#24252a"/><stop offset="1" stop-color="#09090b"/></linearGradient>
+<linearGradient id="gl2" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#3a3b41"/><stop offset=".5" stop-color="#18191c"/><stop offset="1" stop-color="#070708"/></linearGradient>
+<linearGradient id="mt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#101114"/><stop offset=".3" stop-color="#4a4d56"/><stop offset=".55" stop-color="#2a2c32"/><stop offset="1" stop-color="#0b0b0e"/></linearGradient>
+<linearGradient id="tp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2b2d33"/><stop offset=".4" stop-color="#8b8f9b"/><stop offset="1" stop-color="#2f3138"/></linearGradient>
+<linearGradient id="pl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6dcc0"/><stop offset=".45" stop-color="#8d8163"/><stop offset="1" stop-color="#3c3629"/></linearGradient>
+<radialGradient id="ln" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#9cd0ff"/><stop offset=".5" stop-color="#1f4a75"/><stop offset="1" stop-color="#050f1a"/></radialGradient>
+<filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
 </defs>`;
-const pad=(x,y,rx,ry,r)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${r} ${x} ${y})" fill="url(#pl)"/>`;
-const lines=(x1,x2,ys,c='#0008')=>ys.map(y=>`<path d="M${x1},${y}H${x2}" stroke="${c}" stroke-width="1.6"/>`).join('');
-// sag el (destek) ve sag el (tetik eli)
-const rightHand=(y=280)=>`<path d="M96,420C92,${y+60} 108,${y+8} 150,${y} C194,${y+8} 210,${y+60} 206,420Z" fill="url(#gl)"/>
-${pad(126,y+28,17,9,-22)}<path d="M112,${y+60}C130,${y+48} 170,${y+48} 192,${y+60}M108,${y+92}C130,${y+80} 172,${y+80} 196,${y+92}" stroke="#000a" stroke-width="2" fill="none"/>`;
-const supportHand=(y=300)=>`<path d="M30,420C26,${y+50} 60,${y+10} 112,${y+14} L138,420Z" fill="url(#gl2)"/>
-<ellipse cx="180" cy="${y+8}" rx="17" ry="34" transform="rotate(14 180 ${y+8})" fill="url(#gl)"/>${pad(176,y-10,10,6,10)}
-<path d="M52,${y+60}C76,${y+44} 100,${y+44} 120,${y+54}" stroke="#000a" stroke-width="2" fill="none"/>`;
-const svg=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 420">${defs}${b}</svg>`;
+const st=(d)=>`<path d="${d}" fill="none" stroke="#9a9ca8" stroke-opacity=".38" stroke-width="1.4" stroke-dasharray="3.5 3"/>`;
+const rim=(d)=>`<path d="${d}" fill="none" stroke="#8d90a0" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>`;
+const crease=(d)=>`<path d="${d}" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="2.2" stroke-linecap="round"/>`;
+const plate=(x,y,w,h,r)=>`<g transform="rotate(${r} ${x} ${y})"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="${h*.45}" fill="url(#pl)" stroke="#1b1810" stroke-width="1.2"/><rect x="${x-w/2+3}" y="${y-h/2+2.5}" width="${w-6}" height="${h*.28}" rx="3" fill="#fff" opacity=".28"/><circle cx="${x-w/2+5}" cy="${y}" r="1.6" fill="#241f14"/><circle cx="${x+w/2-5}" cy="${y}" r="1.6" fill="#241f14"/></g>`;
+// kapali yumruk (arkadan): x,y sol-ust, w genislik
+const fist=(x,y,w,h,pl=1)=>{
+ const kw=w/4;let b=`<ellipse cx="${x+w/2}" cy="${y+h}" rx="${w*.5}" ry="${h*.12}" fill="#000" opacity=".5" filter="url(#bl)"/>`;
+ b+=`<path d="M${x},${y+h} C${x-4},${y+h*.5} ${x+2},${y+14} ${x+w*.18},${y+8} L${x+w*.82},${y+8} C${x+w-2},${y+14} ${x+w+4},${y+h*.5} ${x+w},${y+h}Z" fill="url(#gl)"/>`;
+ for(let i=0;i<4;i++){const cx=x+kw*(i+.5);b+=`<ellipse cx="${cx}" cy="${y+10}" rx="${kw*.52}" ry="14" fill="url(#gl2)"/><ellipse cx="${cx-2}" cy="${y+5}" rx="${kw*.28}" ry="4" fill="#8d90a0" opacity=".32"/>`;}
+ for(let i=1;i<4;i++){const cx=x+kw*i;b+=crease(`M${cx},${y+20} C${cx-1},${y+44} ${cx-3},${y+h*.55} ${cx-5},${y+h*.7}`);}
+ if(pl)b+=plate(x+w*.5,y+h*.5,w*.5,22,-6);
+ b+=st(`M${x+8},${y+h-10} C${x+6},${y+h*.5} ${x+14},${y+26} ${x+w*.2},${y+20}`);
+ b+=rim(`M${x+w*.12},${y+14} C${x+w*.3},${y+2} ${x+w*.7},${y+2} ${x+w*.88},${y+14}`);
+ return b;};
+const thumb=(x,y,len,w,r)=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x-w/2},${y} C${x-w/2-3},${y-len*.55} ${x-w*.3},${y-len} ${x},${y-len} C${x+w*.3},${y-len} ${x+w/2+3},${y-len*.55} ${x+w/2},${y} Z" fill="url(#gl)"/><ellipse cx="${x-w*.12}" cy="${y-len+7}" rx="${w*.24}" ry="6" fill="#8d90a0" opacity=".3"/>${crease(`M${x-w/2+3},${y-len*.45} Q${x},${y-len*.4} ${x+w/2-3},${y-len*.45}`)}</g>`;
+const svg=b=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 470">${defs}${b}</svg>`;
+const sh=(x,y,rx,ry)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#000" opacity=".45" filter="url(#bl)"/>`;
+const ser=(x1,x2,ys)=>ys.map(y=>`<path d="M${x1},${y}L${x1+5},${y+4}M${x2-5},${y+4}L${x2},${y}" stroke="#000" stroke-opacity=".8" stroke-width="2"/>`).join('');
+// ---- TABANCA
 const pistol=svg(`
-<path d="M127,96L173,96 184,268 116,268Z" fill="url(#mt)"/>
-<path d="M127,96L173,96 174,108 126,108Z" fill="#050506"/>
-${lines(122,178,[130,150,170,190,210],'#000a')}
-<rect x="145" y="82" width="10" height="16" rx="2" fill="#0a0a0c"/><circle cx="150" cy="87" r="2.2" fill="#e9eef5"/>
-<rect x="124" y="250" width="16" height="12" rx="2" fill="#07070a"/><rect x="160" y="250" width="16" height="12" rx="2" fill="#07070a"/>
-<path d="M150,262L158,262 160,300 140,300Z" fill="#e8872b"/>
-<g transform="translate(150 420) scale(1.4) translate(-150 -420)">${rightHand(262)}${supportHand(300)}</g>`);
-const longBody=(bar,rest)=>svg(bar+rest);
+<path d="M128,100 L172,100 L186,272 L114,272Z" fill="url(#mt)"/>
+<path d="M139,102 L161,102 L172,268 L128,268Z" fill="url(#tp)" opacity=".9"/>
+<path d="M139,102 L141,102 L131,268 L128,268Z" fill="#fff" opacity=".18"/>
+<rect x="132" y="96" width="36" height="9" rx="3" fill="#0a0a0c"/>
+<ellipse cx="150" cy="101" rx="7" ry="3" fill="#000"/>
+<rect x="146" y="84" width="8" height="16" rx="2" fill="#111216"/><circle cx="150" cy="89" r="2.4" fill="#f2f5fa"/>
+${ser(116,184,[196,212,228,244])}
+<path d="M124,248 L176,248 L180,268 L120,268Z" fill="#0b0b0e"/>
+<rect x="126" y="244" width="17" height="14" rx="2" fill="#16171b"/><rect x="157" y="244" width="17" height="14" rx="2" fill="#16171b"/>
+<circle cx="134.5" cy="251" r="2.6" fill="#f2f5fa"/><circle cx="165.5" cy="251" r="2.6" fill="#f2f5fa"/>
+<path d="M141,270 L159,270 L162,300 L138,300Z" fill="#c9742a"/><path d="M141,270L145,270 143,300 138,300Z" fill="#fff" opacity=".25"/>
+${sh(150,330,80,30)}
+${fist(52,334,196,120,1)}
+${fist(84,292,132,140,1)}
+${thumb(118,300,96,28,-6)}${thumb(182,300,96,28,6)}`);
+// ---- TUFEK
 const rifle=svg(`
-<path d="M141,26L159,26 164,214 136,214Z" fill="url(#mt)"/>
-<rect x="147" y="10" width="6" height="22" rx="1.5" fill="#0a0a0c"/><path d="M143,22L157,22 150,6Z" fill="#0a0a0c"/>
-<path d="M128,150L172,150 182,300 118,300Z" fill="url(#mt)"/>${lines(130,170,[180,200,220,240,260],'#000a')}
-<path d="M116,290L184,290 194,346 106,346Z" fill="#14151a"/>
-<rect x="122" y="268" width="14" height="14" rx="2" fill="#050507"/><rect x="164" y="268" width="14" height="14" rx="2" fill="#050507"/>
-<path d="M104,180C100,230 112,262 150,266 C188,262 200,230 196,180 C196,164 184,158 150,158 C116,158 104,164 104,180Z" fill="url(#gl2)"/>${pad(124,196,15,8,-12)}
-<path d="M110,222C130,212 172,212 192,222" stroke="#000a" stroke-width="2" fill="none"/>
-<g transform="translate(150 420) scale(1.4) translate(-150 -420)">${rightHand(286)}</g>`);
+<path d="M142,28 L158,28 L162,208 L138,208Z" fill="url(#mt)"/><path d="M144,28L148,28 145,208 140,208Z" fill="#fff" opacity=".18"/>
+<rect x="143" y="14" width="14" height="18" rx="3" fill="#0e0f12"/><rect x="148" y="2" width="4" height="16" fill="#0a0a0c"/><circle cx="150" cy="4" r="1.8" fill="#f2f5fa"/>
+<rect x="132" y="96" width="36" height="22" rx="4" fill="#15161a"/>
+<path d="M124,150 L176,150 L186,300 L114,300Z" fill="url(#mt)"/>
+<path d="M136,152 L164,152 L172,298 L128,298Z" fill="url(#tp)" opacity=".7"/>
+${[170,196,222,248,274].map(y=>`<rect x="140" y="${y}" width="20" height="8" rx="4" fill="#050507"/>`).join('')}
+<path d="M120,296 L180,296 L192,352 L108,352Z" fill="#17181c"/>
+<rect x="122" y="272" width="12" height="18" rx="2" fill="#06060a"/><rect x="166" y="272" width="12" height="18" rx="2" fill="#06060a"/><rect x="142" y="268" width="16" height="22" rx="3" fill="#0f1013"/><circle cx="150" cy="278" r="4" fill="#050507"/><circle cx="150" cy="278" r="1.8" fill="#9aa"/>
+${sh(150,340,80,26)}
+<path d="M96,222 C92,194 108,172 150,172 C192,172 208,194 204,222 C202,250 190,262 150,264 C110,262 98,250 96,222Z" fill="url(#gl2)"/>
+${[0,1,2,3].map(i=>`<ellipse cx="${116+i*22}" cy="186" rx="12" ry="12" fill="url(#gl)"/>`).join('')}${rim('M104,200 C112,180 188,180 196,200')}${crease('M120,198 L118,236M142,196 L141,238M164,196 L164,238M186,198 L188,236')}${plate(150,236,60,20,0)}
+${fist(52,312,196,140,1)}`);
+// ---- POMPALI
 const shotgun=svg(`
-<path d="M142,22L158,22 162,200 138,200Z" fill="url(#mt)"/><circle cx="150" cy="20" r="4" fill="#e9eef5"/>
-<path d="M136,56L142,56 144,200 134,200Z" fill="#101114"/>
-<path d="M120,150L180,150 192,262 108,262Z" fill="url(#mt)"/>${lines(122,178,[172,190,208,226],'#000b')}
-<path d="M112,262L188,262 196,330 104,330Z" fill="#17181c"/>
-<path d="M92,170C86,226 106,262 150,268 C194,262 214,226 208,170 C206,152 188,146 150,146 C112,146 94,152 92,170Z" fill="url(#gl2)"/>${pad(122,186,18,9,-12)}
-<path d="M100,214C128,202 174,202 202,214M98,238C128,226 176,226 204,238" stroke="#000a" stroke-width="2" fill="none"/>
-<g transform="translate(150 420) scale(1.4) translate(-150 -420)">${rightHand(292)}</g>`);
+<path d="M142,24 L158,24 L163,214 L137,214Z" fill="url(#mt)"/><path d="M144,24L148,24 144,214 139,214Z" fill="#fff" opacity=".2"/>
+<circle cx="150" cy="22" r="4.5" fill="#f2f5fa"/><circle cx="150" cy="22" r="2" fill="#111"/>
+<path d="M129,52 L135,52 138,214 128,214Z" fill="#111216"/><path d="M165,52 L171,52 172,214 162,214Z" fill="#111216"/>
+<rect x="124" y="150" width="52" height="16" rx="5" fill="#0c0d10"/>
+<path d="M116,172 L184,172 L198,280 L102,280Z" fill="url(#mt)"/>
+${[190,206,222,238,254].map(y=>`<path d="M${108+(y-172)*.04},${y} H${192-(y-172)*.04}" stroke="#000" stroke-opacity=".75" stroke-width="3"/>`).join('')}
+<path d="M110,280 L190,280 L202,350 L98,350Z" fill="#17181c"/><rect x="132" y="296" width="36" height="14" rx="3" fill="#050507"/>
+${sh(150,340,86,26)}
+<path d="M86,214 C80,186 102,164 150,164 C198,164 220,186 214,214 C212,248 196,270 150,272 C104,270 88,248 86,214Z" fill="url(#gl2)"/>
+${[0,1,2,3].map(i=>`<ellipse cx="${108+i*28}" cy="180" rx="14" ry="13" fill="url(#gl)"/>`).join('')}${rim('M96,198 C108,172 192,172 204,198')}${crease('M114,196 L112,244M142,194 L142,246M170,194 L171,246M198,196 L200,244')}${plate(150,240,72,22,0)}
+${fist(44,318,212,140,1)}`);
+// ---- KESKIN
 const sniper=svg(`
-<path d="M143,20L157,20 161,200 139,200Z" fill="url(#mt)"/><rect x="146" y="8" width="8" height="18" rx="2" fill="#0a0a0c"/>
-<rect x="126" y="150" width="48" height="104" rx="10" fill="#0f1013"/><rect x="132" y="148" width="36" height="104" rx="8" fill="url(#mt)"/>
-<ellipse cx="150" cy="150" rx="19" ry="7" fill="#050608"/><ellipse cx="150" cy="150" rx="15" ry="5" fill="url(#ln)"/>
-<rect x="122" y="178" width="8" height="12" fill="#07070a"/><rect x="170" y="178" width="8" height="12" fill="#07070a"/>
-<path d="M126,254L174,254 184,310 116,310Z" fill="url(#mt)"/>
-<path d="M106,262C102,300 116,326 150,330 C184,326 198,300 194,262 C192,250 180,246 150,246 C120,246 108,250 106,262Z" fill="url(#gl2)"/>${pad(126,272,14,8,-12)}
-<g transform="translate(150 420) scale(1.4) translate(-150 -420)">${rightHand(296)}</g>`);
-return {tabanca:{s:pistol,tip:.2},tufek:{s:rifle,tip:.05},pompali:{s:shotgun,tip:.05},keskin:{s:sniper,tip:.04}};
+<path d="M143,22 L157,22 L161,206 L139,206Z" fill="url(#mt)"/><path d="M145,22L148,22 144,206 140,206Z" fill="#fff" opacity=".2"/>
+<rect x="144" y="10" width="12" height="16" rx="3" fill="#0a0a0c"/>
+<rect x="122" y="92" width="56" height="150" rx="14" fill="#0a0b0d"/><rect x="129" y="90" width="42" height="152" rx="11" fill="url(#mt)"/>
+<ellipse cx="150" cy="94" rx="21" ry="8" fill="#030405"/><ellipse cx="150" cy="94" rx="17" ry="6" fill="url(#ln)"/><ellipse cx="144" cy="92" rx="6" ry="2" fill="#fff" opacity=".5"/>
+<rect x="124" y="130" width="12" height="16" rx="2" fill="#050507"/><rect x="164" y="130" width="12" height="16" rx="2" fill="#050507"/>
+<rect x="136" y="120" width="28" height="30" rx="5" fill="#16171b"/><circle cx="150" cy="135" r="6" fill="#26282e"/>
+<rect x="116" y="232" width="68" height="20" rx="6" fill="#111216"/>
+<path d="M128,252 L172,252 L184,320 L116,320Z" fill="url(#mt)"/>
+${sh(150,340,80,26)}
+<path d="M102,262 C98,232 114,214 150,214 C186,214 202,232 198,262 C196,288 184,300 150,302 C116,300 104,288 102,262Z" fill="url(#gl2)"/>
+${[0,1,2,3].map(i=>`<ellipse cx="${118+i*21}" cy="228" rx="11" ry="11" fill="url(#gl)"/>`).join('')}${rim('M108,240 C116,220 184,220 192,240')}${crease('M122,238 L120,276M143,237 L142,278M164,237 L164,278M184,238 L186,276')}${plate(150,270,52,18,0)}
+${fist(58,330,184,130,1)}`);
+return {tabanca:{s:pistol,tip:.2},tufek:{s:rifle,tip:.03},pompali:{s:shotgun,tip:.05},keskin:{s:sniper,tip:.04}};
 })();
 Object.assign(WEAPONS.tabanca,{img:'tabanca',zf:1.25,vw:60,rot:0,wx:0,wy:0});
 Object.assign(WEAPONS.tufek,{img:'tufek',zf:1.5,vw:58,rot:0,wx:0,wy:0});
