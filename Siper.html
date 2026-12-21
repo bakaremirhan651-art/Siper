@@ -553,7 +553,7 @@ function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 function renderWeapons(box){
   box.replaceChildren(...Object.entries(WEAPONS).map(([id,w])=>
     h('button',{class:'weapon','aria-pressed':String(S.weapon===id),onclick:()=>{S.weapon=id;store('siper.weapon',id);$$('.weapons').forEach(renderWeapons);if(S.nr)pushPresence({})}},
-      h('img',{class:'wthumb',src:WPN_IMG[w.img],alt:''}),h('b',{text:w.name}),h('span',{text:w.line}))));
+      h('img',{class:'wthumb',src:WPN_IMG[w.img]||WPN_IMG.tufek,alt:''}),h('b',{text:w.name}),h('span',{text:w.line}))));
 }
 function setupHome(){
   $('#nameIn').value=S.name;
