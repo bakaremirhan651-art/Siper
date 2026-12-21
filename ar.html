@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>AR Silah</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .25s ease;transform:scale(1)}
+.zoom #cam{transform:scale(2.2)}
+#oyun{position:fixed;inset:0;display:none}
+#silah{position:absolute;left:58%;bottom:-3vh;height:78vh;width:auto;transform:translateX(-50%);pointer-events:none;transition:opacity .2s,transform .12s;filter:drop-shadow(0 6px 10px #0008)}
+.zoom #silah{opacity:0}
+#silah.tepme{transform:translateX(-50%) translateY(3vh) scale(1.03)}
+#flash{position:absolute;left:58%;top:22%;width:12vh;height:12vh;margin:-6vh 0 0 -6vh;border-radius:50%;background:radial-gradient(circle,#fff 0,#ffd36a 30%,#ff8a1a66 55%,transparent 72%);opacity:0;pointer-events:none}
+#flash.on{animation:fl .1s ease-out}
+@keyframes fl{0%{opacity:1;transform:scale(.6)}100%{opacity:0;transform:scale(1.4)}}
+.ring{position:absolute;bottom:14vh;width:clamp(60px,18.5vh,96px);height:clamp(60px,18.5vh,96px);border-radius:50%;border:2px solid #ffffffd9;background:transparent;color:#fff;font:italic 700 clamp(10px,2.8vh,14px) system-ui,sans-serif;display:grid;place-items:center;padding:0;touch-action:none}
+.ring:active,.ring.on{background:#ffffff40;transform:scale(.96)}
+#nisan{left:max(env(safe-area-inset-left),8.5vw)}
+#ates{right:max(env(safe-area-inset-right),5vw)}
+#ates:active{background:#ff4b3a73}
+#mermi{position:absolute;right:max(env(safe-area-inset-right),4vw);top:4vh;text-align:right;font:700 clamp(18px,5vh,26px) system-ui,sans-serif;text-shadow:0 1px 3px #000a}
+#mermi small{font-weight:500;font-size:.6em;opacity:.8}
+#bilgi{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);background:#0009;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+#bilgi.on{opacity:1}
+#ilk{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b0f14;text-align:center;padding:24px}
+#ilk h1{margin:0;font-size:28px;letter-spacing:.04em}
+#ilk p{margin:0;max-width:420px;opacity:.8;line-height:1.5}
+#ilk button{font:700 18px system-ui,sans-serif;padding:14px 28px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff}
+#hata{color:#ff8a7a;min-height:1.4em;max-width:420px}
+.don{display:none;position:fixed;inset:0;z-index:9;background:#000d;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:24px}
+@media (orientation:portrait){#oyun.acik~.don{display:flex}}
+</style>
+</head>
+<body>
+<div id="ilk">
+  <h1>AR SİLAH</h1>
+  <p>Kamera açılacak. İzin isteyince <b>İzin ver</b>'e dokun. Telefonu yan çevirerek oyna.</p>
+  <button id="basla">Kamerayı aç</button>
+  <div id="hata"></div>
+</div>
+<div id="oyun">
+  <video id="cam" autoplay playsinline muted></video>
+  <img id="silah" src="silah.png" alt="" onerror="this.style.visibility='hidden'">
+  <i id="flash"></i>
+  <div id="mermi"><span id="m">12</span><small>/12</small></div>
+  <div id="bilgi"></div>
+  <button class="ring" id="nisan"><span>NİŞAN</span></button>
+  <button class="ring" id="ates"><span>ATEŞ</span></button>
+</div>
+<div class="don">Telefonu yan çevir</div>
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const MAX=12;let mermi=MAX,doluyor=false,son=0;
+const oyun=$('#oyun'),cam=$('#cam');
+let ac=null;
+
+function bilgi(t,ms=1400){const b=$('#bilgi');b.textContent=t;b.classList.add('on');clearTimeout(bilgi.t);bilgi.t=setTimeout(()=>b.classList.remove('on'),ms)}
+function ses(f,s,v){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(40,ac.currentTime+s);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+s);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+s)}catch(e){}}
+function yaz(){$('#m').textContent=doluyor?'…':mermi}
+
+function hataMetni(e){
+  const n=e&&e.name;
+  if(!window.isSecureContext)return 'Güvenli bağlantı (https) gerekli. Sayfayı https:// adresinden aç.';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return 'Bu tarayıcı kamerayı desteklemiyor.';
+  if(n==='NotAllowedError'||n==='SecurityError')return 'Kamera izni verilmedi. Adres çubuğundaki kilit simgesinden kamerayı "İzin ver" yap, sayfayı yenile.';
+  if(n==='NotFoundError')return 'Kamera bulunamadı.';
+  if(n==='NotReadableError')return 'Kamera başka bir uygulama tarafından kullanılıyor. Diğer uygulamaları kapat.';
+  return 'Kamera açılamadı: '+(n||'bilinmeyen hata');
+}
+async function kameraAc(){
+  $('#hata').textContent='';
+  try{
+    let st;
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+    catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'))st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e}
+    cam.srcObject=st;await cam.play().catch(()=>{});
+    $('#ilk').style.display='none';oyun.style.display='block';oyun.classList.add('acik');
+    try{const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r)}catch(e){}
+    try{await screen.orientation.lock('landscape')}catch(e){}
+    bilgi('Hedefe doğrult · NİŞAN yakınlaştırır · ATEŞ ateş eder',2600);
+  }catch(e){$('#hata').textContent=hataMetni(e)}
+}
+$('#basla').addEventListener('click',kameraAc);
+
+function nisan(a){document.body.classList.toggle('zoom',a);$('#nisan').classList.toggle('on',a)}
+let nisanAcik=false;
+$('#nisan').addEventListener('click',()=>{nisanAcik=!nisanAcik;nisan(nisanAcik)});
+
+function doldur(){
+  if(doluyor||mermi===MAX)return;
+  doluyor=true;yaz();bilgi('Dolduruluyor…',1500);ses(220,.12,.15);
+  setTimeout(()=>{mermi=MAX;doluyor=false;yaz();ses(320,.1,.15)},1500);
+}
+function ates(){
+  const t=performance.now();if(t-son<180||doluyor)return;son=t;
+  if(mermi<=0){doldur();return}
+  mermi--;yaz();
+  const s=$('#silah'),f=$('#flash');
+  s.classList.remove('tepme');void s.offsetWidth;s.classList.add('tepme');setTimeout(()=>s.classList.remove('tepme'),120);
+  f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  ses(520,.14,.25);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  if(mermi===0)setTimeout(doldur,300);
+}
+const b=$('#ates');
+b.addEventListener('pointerdown',e=>{e.preventDefault();ates()});
+$('#mermi').addEventListener('click',doldur);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+yaz();
+})();
+</script>
+</body>
+</html>
