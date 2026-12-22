@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#000000">
-<title>AR Tabanca 3B</title>
+<title>SİPER</title>
 <link rel="icon" href="data:,">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -21,7 +21,8 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,
 @keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-.8vh,.5vh)}50%{transform:translate(.7vh,-.6vh)}75%{transform:translate(-.4vh,-.3vh)}100%{transform:translate(0,0)}}
 .ring{position:absolute;bottom:14vh;width:clamp(60px,18.5vh,96px);height:clamp(60px,18.5vh,96px);border-radius:50%;border:2px solid #ffffffd9;background:transparent;color:#fff;font:italic 700 clamp(10px,2.8vh,14px) system-ui,sans-serif;display:grid;place-items:center;padding:0;touch-action:none;z-index:5}
 .ring.on,.ring:active{background:#ffffff3d}
-.silahBtn{position:absolute;left:max(env(safe-area-inset-left),3vw);top:3.5vh;z-index:5;border:2px solid #ffffffd9;border-radius:20px;background:#0006;color:#fff;font:italic 700 clamp(10px,2.8vh,13px) system-ui,sans-serif;padding:6px 12px;touch-action:none}
+.ustSol{position:absolute;left:max(env(safe-area-inset-left),3vw);top:3.5vh;z-index:5;display:flex;gap:8px}
+.silahBtn{border:2px solid #ffffffd9;border-radius:20px;background:#0006;color:#fff;font:italic 700 clamp(10px,2.8vh,13px) system-ui,sans-serif;padding:6px 12px;touch-action:none}
 .silahBtn:active{background:#ffffff3d}
 #nisan{left:max(env(safe-area-inset-left),8.5vw)}
 #ates{right:max(env(safe-area-inset-right),5vw)}
@@ -30,7 +31,7 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,
 #canno b{font:700 clamp(16px,4.8vh,24px) system-ui,sans-serif}
 #cubuk{width:6px;height:34vh;margin-top:1.2vh;border-radius:3px;background:#ffffff40;position:relative;overflow:hidden}
 #cubuk i{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:3px;height:100%;transition:height .2s}
-#mermi{position:absolute;right:max(env(safe-area-inset-right),3vw);top:4vh;z-index:4;text-align:right;font:700 clamp(16px,4.8vh,24px) system-ui,sans-serif}
+#mermi{position:absolute;right:max(env(safe-area-inset-right),3vw);top:13vh;z-index:4;text-align:right;font:700 clamp(16px,4.8vh,24px) system-ui,sans-serif}
 #mermi small{font-weight:500;font-size:.6em;opacity:.8}
 #mermi .seg{display:flex;flex-direction:column-reverse;gap:2px;margin-top:1vh;align-items:flex-end}
 #mermi .seg i{display:block;width:clamp(12px,3.2vh,18px);height:var(--sh,1.3vh);border-radius:2px;background:#fff}
@@ -47,9 +48,61 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,
 #oldun{display:none;background:#200000e6}
 .don{display:none;position:fixed;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:24px}
 @media (orientation:portrait){body.oynuyor .don{display:flex}}
+
+.sesB{width:40px;height:40px;border-radius:50%;border:2px solid #ffffffd9;background:#0006;color:#fff;display:grid;place-items:center;padding:0;touch-action:manipulation}
+.sesB:active{background:#ffffff3d}.sesB.kapali{border-color:#ff3b2f;color:#ff6a5e}
+#gSes{position:absolute;right:max(env(safe-area-inset-right),3vw);top:3vh;z-index:6}
+body.menuAcik .don{display:none!important}
+#ilk{justify-content:flex-start;align-items:stretch;gap:0;text-align:left;overflow-y:auto;touch-action:pan-y;padding:max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));
+  background:radial-gradient(circle at 85% -5%,#ff3b2f33,transparent 45%),radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/22px 22px,#0a0e13}
+#ilk .sesB{padding:0;width:40px;height:40px;border-radius:50%;font-size:0}
+#ilk .mUst{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#ilk .rozet{font:700 11px ui-monospace,monospace;letter-spacing:.16em;border:1px solid #ffffff66;border-radius:20px;padding:7px 12px;opacity:.9}
+#ilk .mGov{margin:auto;width:100%;max-width:520px;display:grid;gap:22px;padding:14px 0}
+#ilk .logo{margin:0;font:italic 900 clamp(56px,21vw,104px)/.9 system-ui,-apple-system,sans-serif;letter-spacing:-.02em;display:flex;align-items:flex-start;gap:6px}
+#ilk .isaret{width:.28em;height:.28em;margin-top:.12em;background:#ff3b2f;clip-path:polygon(0 0,100% 0,50% 100%);flex:none;font-size:clamp(56px,21vw,104px)}
+#ilk .slg{margin:12px 0 0;opacity:.85;font-size:16px;line-height:1.45;max-width:32ch}
+#ilk .slg b{color:#ff6a5e}
+#ilk .etk{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#ilk .etk span{font:600 10.5px ui-monospace,monospace;letter-spacing:.12em;border:1px solid #ffffff40;border-radius:6px;padding:5px 8px;opacity:.8}
+#ilk .panel{display:grid;gap:12px;align-content:start}
+#ilk .panel[hidden]{display:none}
+#ilk .baslik{display:flex;align-items:center;gap:10px;font:700 12px ui-monospace,monospace;letter-spacing:.16em;opacity:.8}
+#ilk .baslik::after{content:"";flex:1;height:1px;background:#ffffff40}
+#ilk .b{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 18px;border:2px solid #ffffffd9;border-radius:14px;background:#ffffff0d;color:#fff;font:italic 800 18px system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;touch-action:manipulation;text-align:left}
+#ilk .b:active{background:#ffffff2e}
+#ilk .b.k{background:#ff3b2f;border-color:#ff3b2f;box-shadow:0 5px 0 #9c1f17}
+#ilk .b.k:active{transform:translateY(4px);box-shadow:0 1px 0 #9c1f17}
+#ilk .b.k:disabled{opacity:.6}
+#ilk .b.ince{padding:12px 16px;font-size:15px;border-color:#ffffff59}
+#ilk .kartlar{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#ilk .kart{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px;border:2px solid #ffffff4d;border-radius:14px;background:#ffffff0a;color:#fff;font:inherit;text-align:left;touch-action:manipulation;min-width:0}
+#ilk .kart img{width:100%;height:64px;object-fit:contain;object-position:left center}
+#ilk .kart b{font:italic 800 16px system-ui,sans-serif;letter-spacing:.05em}
+#ilk .kart small{font-size:12px;opacity:.7;line-height:1.35}
+#ilk .kart.sec{border-color:#ffb020;background:#ffb02014}
+#ilk .kart.sec b::after{content:" ✓";color:#ffb020}
+#ilk .satir{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border:1px solid #ffffff33;border-radius:12px;font-size:15px;min-height:52px}
+#ilk .satir small{display:block;opacity:.6;font-size:12px;margin-top:2px}
+#ilk .sw{width:52px;height:30px;border-radius:16px;border:2px solid #ffffffa0;background:transparent;padding:0;position:relative;flex:none;touch-action:manipulation}
+#ilk .sw::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+#ilk .sw[aria-pressed=true]{background:#ff3b2f;border-color:#ff3b2f}
+#ilk .sw[aria-pressed=true]::after{transform:translateX(22px)}
+#ilk input[type=range]{width:46%;accent-color:#ff3b2f;touch-action:none;height:28px}
+#ilk .izinKutu{border:1px solid #ffffff40;border-radius:14px;padding:16px;line-height:1.5;font-size:15px;background:#ffffff08}
+#ilk .izinKutu b{color:#ffb020}
+#ilk #hata{text-align:left;max-width:none;min-height:0}
+#ilk #yukle{text-align:center}
+@media (orientation:landscape) and (max-height:560px){
+  #ilk .mGov{max-width:920px;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding:6px 0}
+  #ilk .logo,#ilk .isaret{font-size:clamp(44px,17vh,84px)}
+  #ilk .b{padding:12px 16px;font-size:16px}
+  #ilk .kart img{height:48px}
+  #ilk .izinKutu{padding:12px;font-size:14px}
+}
 </style>
 </head>
-<body>
+<body class="menuAcik">
 <div id="sahne">
   <video id="cam" autoplay playsinline muted webkit-playsinline></video>
   <canvas id="fx"></canvas>
@@ -62,17 +115,52 @@ html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,
   <div id="mermi"><span id="m">17</span><small>/<span id="mx">17</span></small><div class="seg" id="seg"></div></div>
   <div id="skor">VURULAN DRON: 0</div>
   <div id="bilgi"></div>
-  <button class="silahBtn" id="silahBtn"><span id="silahAd">TABANCA</span> ⇄</button>
+  <div class="ustSol"><button class="silahBtn" id="silahBtn"><span id="silahAd">TABANCA</span> ⇄</button><button class="silahBtn" id="menuBtn">☰ MENÜ</button></div>
+  <button class="sesB" id="gSes" aria-label="Ses aç/kapat"></button>
   <button class="ring" id="nisan"><span>NİŞAN</span></button>
   <button class="ring" id="ates"><span>ATEŞ</span></button>
 </div>
 
 <div class="ekran" id="ilk">
-  <h1>AR TABANCA 3B</h1>
-  <p>Kamera açılacak. İzin isteyince <b>İzin ver</b>'e dokun. Telefonu yan çevir, dronları vur.</p>
-  <button id="basla">Kamerayı aç</button>
-  <div id="yukle">Tabanca modeli yükleniyor…</div>
-  <div id="hata"></div>
+  <div class="mUst"><span class="rozet">GERÇEK DÜNYA AR NİŞANCI</span><button class="sesB" id="mSes" aria-label="Ses aç/kapat"></button></div>
+  <div class="mGov">
+    <div>
+      <h1 class="logo">SİPER<span class="isaret"></span></h1>
+      <p class="slg">Kamerayı aç, dronlara doğrult, <b>vur</b>.</p>
+      <div class="etk"><span>3B SİLAH</span><span>DRON AVI</span><span>YAN ÇEVİR</span></div>
+    </div>
+    <div>
+      <div class="panel" id="pAna">
+        <button class="b k" id="oyna"><span id="oynaYazi">OYNA</span><span>▶</span></button>
+        <button class="b" id="bSilah"><span>SİLAH SEÇİMİ</span><span>›</span></button>
+        <button class="b" id="bAyar"><span>AYARLAR</span><span>›</span></button>
+      </div>
+      <div class="panel" id="pSilah" hidden>
+        <div class="baslik">SİLAH SEÇİMİ</div>
+        <div class="kartlar">
+          <button class="kart" data-s="tabanca"><img src="tabanca_menu.png" alt=""><b>TABANCA</b><small>17 mermi · tek atış · hızlı doldurma</small></button>
+          <button class="kart" data-s="tufek"><img src="tufek_menu.png" alt=""><b>TÜFEK</b><small>30 mermi · basılı tut, seri ateş</small></button>
+        </div>
+        <button class="b ince geri"><span>‹ GERİ</span></button>
+      </div>
+      <div class="panel" id="pAyar" hidden>
+        <div class="baslik">AYARLAR</div>
+        <div class="satir"><span>Ses</span><button class="sw" data-a="ses" aria-label="Ses"></button></div>
+        <div class="satir"><span>Ses seviyesi</span><input type="range" id="vol" min="0" max="100" step="5" aria-label="Ses seviyesi"></div>
+        <div class="satir"><span>Titreşim</span><button class="sw" data-a="tit" aria-label="Titreşim"></button></div>
+        <div class="satir"><span>Ekran sarsıntısı</span><button class="sw" data-a="sars" aria-label="Ekran sarsıntısı"></button></div>
+        <button class="b ince geri"><span>‹ GERİ</span></button>
+      </div>
+      <div class="panel" id="pIzin" hidden>
+        <div class="baslik">KAMERA İZNİ</div>
+        <div class="izinKutu">Oyun, dronları gerçek ortamının üstünde gösterir. Bunun için kameranı kullanır. Görüntü <b>kaydedilmez</b> ve hiçbir yere gönderilmez. Tarayıcı izin isteyince <b>İzin ver</b>'e dokun.</div>
+        <button class="b k" id="basla"><span>KAMERAYI AÇ</span><span>▶</span></button>
+        <div id="hata"></div>
+        <div id="yukle">Tabanca modeli yükleniyor…</div>
+        <button class="b ince geri"><span>‹ GERİ</span></button>
+      </div>
+    </div>
+  </div>
 </div>
 <div class="ekran" id="oldun"><h1>VURULDUN</h1><p id="oldunSkor"></p><button id="tekrar">Tekrar oyna</button></div>
 <div class="don">Telefonu yan çevir</div>
@@ -99,24 +187,51 @@ D.P=null;D.DR=null;
 /* ---------------- yardimcilar ---------------- */
 function bilgi(t,ms=1400){const b=$('#bilgi');b.textContent=t;b.classList.add('on');clearTimeout(bilgi.t);bilgi.t=setTimeout(()=>b.classList.remove('on'),ms)}
 const rnd=(a,b)=>a+Math.random()*(b-a);
-function titret(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const AYAR={ses:true,vol:.8,tit:true,sars:true,silah:'tabanca'};
+try{Object.assign(AYAR,JSON.parse(localStorage.getItem('siper_ayar')||'{}'))}catch(e){}
+const kaydet=()=>{try{localStorage.setItem('siper_ayar',JSON.stringify(AYAR))}catch(e){}};
+function titret(p){if(!AYAR.tit)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 
 /* ---------------- SES (Web Audio) ---------------- */
 let ac=null,master=null,gur=null,yank=null;
+const ORN={};let ornYuklendi=false;               // sounds/ klasorundeki hazir sesler (varsa)
+async function ornekYukle(){
+  if(ornYuklendi||!ac)return;ornYuklendi=true;
+  for(const n of ['shoot','reload','empty','hit','explosion']){
+    try{const r=await fetch('sounds/'+n+'.mp3');if(!r.ok)continue;const ab=await r.arrayBuffer();
+      ORN[n]=await new Promise((ok,no)=>ac.decodeAudioData(ab,ok,no))}catch(e){}   // yoksa/bozuksa kodla uretilen ses calar
+  }
+}
+function cal(n,g=1,rate=1){
+  const b=ORN[n];if(!b||!ac)return false;
+  const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=rate;const gn=ac.createGain();gn.gain.value=g;s.connect(gn).connect(master);s.start();return true;
+}
+const IKON_ACIK='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>';
+const IKON_KAPALI='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+function sesGuncelle(){
+  if(master)master.gain.setTargetAtTime(AYAR.ses?AYAR.vol*.9:0,ac.currentTime,.01);
+  document.querySelectorAll('.sesB').forEach(b=>{b.innerHTML=AYAR.ses?IKON_ACIK:IKON_KAPALI;b.classList.toggle('kapali',!AYAR.ses);b.setAttribute('aria-pressed',String(!AYAR.ses))});
+  document.querySelectorAll('#ilk .sw').forEach(b=>b.setAttribute('aria-pressed',String(!!AYAR[b.dataset.a])));
+  const v=$('#vol');if(v)v.value=Math.round(AYAR.vol*100);
+}
+function sesAcKapa(){sesHazir();AYAR.ses=!AYAR.ses;if(AYAR.ses&&AYAR.vol<.05)AYAR.vol=.8;kaydet();sesGuncelle();if(AYAR.ses)SES.isabet()}
 function sesHazir(){
   try{
     if(!ac){
       ac=new (window.AudioContext||window.webkitAudioContext)();
       const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.attack.value=.002;comp.release.value=.2;
-      master=ac.createGain();master.gain.value=.9;master.connect(comp).connect(ac.destination);
+      master=ac.createGain();master.gain.value=AYAR.ses?AYAR.vol*.9:0;master.connect(comp).connect(ac.destination);
       gur=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate);const d=gur.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
       const n=Math.floor(ac.sampleRate*1.2),imp=ac.createBuffer(2,n,ac.sampleRate);
       for(let c=0;c<2;c++){const x=imp.getChannelData(c);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
       yank=ac.createConvolver();yank.buffer=imp;const w=ac.createGain();w.gain.value=.5;yank.connect(w).connect(master);
     }
     if(ac.state==='suspended')ac.resume();            // ilk dokunusta sesi ac
+    ornekYukle();
   }catch(e){}
 }
+for(const ev of ['pointerdown','touchend','click','keydown'])document.addEventListener(ev,sesHazir,{passive:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
 function nz(t0,dur,o={}){
   const {tip='highpass',f=1000,q=.7,g=1,y=0}=o;
   const s=ac.createBufferSource();s.buffer=gur;
@@ -132,18 +247,19 @@ function ton(t0,f0,f1,dur,g,tip='sine'){
   o.connect(gn).connect(master);o.start(t0);o.stop(t0+dur+.05);
 }
 const SES={
-  ates(r0=1){if(!ac)return;const t=ac.currentTime+.005,r=(.94+Math.random()*.12)*r0;
+  ates(r0=1){if(!ac)return;if(cal('shoot',.95,(.97+Math.random()*.06)*(r0<1?.88:1)))return;const t=ac.currentTime+.005,r=(.94+Math.random()*.12)*r0;
     nz(t,.05,{f:2200*r,q:.5,g:1,y:.4});nz(t,.14,{tip:'bandpass',f:1400*r,q:.6,g:.8,y:.5});nz(t,.45,{tip:'lowpass',f:900*r,q:.4,g:.9,y:.8});
     ton(t,190*r,38,.32,1);ton(t,95*r,30,.45,.7);nz(t+.012,.9,{tip:'lowpass',f:2600,q:.3,g:.35,y:1});
+    nz(t+.012,.3,{tip:'bandpass',f:1900*r,q:14,g:.38,y:.7});ton(t+.012,3100*r,2650*r,.18,.05,'triangle');   // metalik yanki
     nz(t+.16,.05,{tip:'bandpass',f:4200,q:3,g:.25});ton(t+.2,2600,1800,.05,.04,'triangle')},
   degis(){if(!ac)return;const t=ac.currentTime;nz(t,.04,{tip:'bandpass',f:1200,q:3,g:.5});nz(t+.12,.05,{tip:'bandpass',f:2000,q:3,g:.5});ton(t+.12,200,100,.06,.3)},
-  bos(){if(!ac)return;const t=ac.currentTime;nz(t,.025,{tip:'bandpass',f:2600,q:4,g:.6});nz(t+.01,.05,{tip:'bandpass',f:900,q:4,g:.5})},
-  doldur(){if(!ac)return;const t=ac.currentTime;
+  bos(){if(!ac)return;if(cal('empty',.9))return;const t=ac.currentTime;nz(t,.025,{tip:'bandpass',f:2600,q:4,g:.6});nz(t+.01,.05,{tip:'bandpass',f:900,q:4,g:.5})},
+  doldur(){if(!ac)return;if(cal('reload',.9))return;const t=ac.currentTime;
     nz(t,.05,{tip:'bandpass',f:1500,q:4,g:.7});ton(t,160,90,.08,.5);
     nz(t+.6,.03,{tip:'bandpass',f:2200,q:4,g:.5});ton(t+.6,140,80,.1,.6);
     nz(t+1.1,.03,{tip:'bandpass',f:1900,q:4,g:.9});nz(t+1.17,.04,{tip:'bandpass',f:3200,q:4,g:.6});ton(t+1.1,260,120,.07,.5)},
-  isabet(){if(!ac)return;const t=ac.currentTime;ton(t,1800,900,.07,.25,'triangle');nz(t,.05,{tip:'bandpass',f:3000,q:2,g:.3})},
-  patla(){if(!ac)return;const t=ac.currentTime;nz(t,.5,{tip:'lowpass',f:1200,q:.5,g:1,y:.6});ton(t,140,28,.5,.9);nz(t+.05,.25,{tip:'highpass',f:2500,q:.5,g:.3})},
+  isabet(){if(!ac)return;if(cal('hit',.8,.96+Math.random()*.08))return;const t=ac.currentTime;ton(t,1800,900,.07,.25,'triangle');nz(t,.02,{tip:'highpass',f:5000,g:.22});nz(t,.05,{tip:'bandpass',f:3000,q:2,g:.3})},
+  patla(){if(!ac)return;if(cal('explosion',1,.95+Math.random()*.1))return;const t=ac.currentTime;nz(t+.06,.7,{tip:'lowpass',f:480,q:.5,g:.7,y:1});nz(t+.14,.35,{tip:'highpass',f:3500,q:.6,g:.14,y:.5});nz(t,.5,{tip:'lowpass',f:1200,q:.5,g:1,y:.6});ton(t,140,28,.5,.9);nz(t+.05,.25,{tip:'highpass',f:2500,q:.5,g:.3})},
   hasar(){if(!ac)return;const t=ac.currentTime;ton(t,120,45,.18,.8);nz(t,.1,{tip:'lowpass',f:700,q:.5,g:.8})},
   dronAtes(){if(!ac)return;const t=ac.currentTime;ton(t,900,300,.12,.12,'sawtooth')}
 };
@@ -256,7 +372,7 @@ function silahDegistir(){
   W=SILAHLAR[hedef];D.ammo=AMMO[hedef];
   rig.visible=hedef==='tabanca';rigR.visible=hedef==='tufek';
   muzzleA=hedef==='tabanca'?muzzle:muzzleR;muzzleA.add(flashMesh);flashMesh.scale.setScalar(W.flash/W.k);
-  silahYerlestir();$('#silahAd').textContent=W.ad;$('#mx').textContent=W.max;SES.degis();arayuz();
+  AYAR.silah=hedef;kaydet();silahYerlestir();$('#silahAd').textContent=W.ad;$('#mx').textContent=W.max;SES.degis();arayuz();
 }
 function boyutla(){
   const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
@@ -346,7 +462,7 @@ function doldur(){
   D.reload=.0001;SES.doldur();bilgi('Dolduruluyor…',1500);arayuz();
 }
 function ates(){
-  if(!D.oyunda||D.olu)return;
+  if(!D.oyunda||D.olu||D.dur)return;
   const t=performance.now();if(t-D.son<W.rate)return;D.son=t;
   if(D.reload>0)return;
   if(D.ammo<=0){SES.bos();bilgi('Mermi bitti — dolduruluyor',1000);doldur();return}
@@ -354,7 +470,7 @@ function ates(){
   D.slideK=1;D.trigK=1;D.tepme=W.auto?Math.min(1,D.tepme+.5):1;D.flashT=.06;D.sarsintiT=.12;
   SES.ates(W.ses);titret(W.auto?[14]:[22,12,10]);kovanAt();
   // ekran sarsintisi
-  const s=$('#sahne');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
+  if(AYAR.sars){const s=$('#sahne');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
   // namlu alevi + anlik isik
   flashMesh.visible=true;flashMesh.material.opacity=1;flashMesh.rotation.z=rnd(0,6.28);mzLight.intensity=9;
   const fs=$('#flashscr');fs.style.opacity=.10;setTimeout(()=>fs.style.opacity=0,45);
@@ -391,7 +507,7 @@ $('#silahBtn').addEventListener('pointerdown',e=>{e.preventDefault();sesHazir();
 $('#mermi').addEventListener('pointerdown',e=>{e.preventDefault();sesHazir();doldur()});
 $('#tekrar').addEventListener('click',()=>{sesHazir();yenidenBasla()});
 for(const ev of ['gesturestart','gesturechange','gestureend','dblclick','contextmenu'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
-document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});   // kayma/zoom yok
+document.addEventListener('touchmove',e=>{if(e.target.closest&&e.target.closest('.ekran'))return;e.preventDefault()},{passive:false});   // kayma/zoom yok
 
 /* ---------------- ANA DONGU ---------------- */
 let t0=performance.now();
@@ -399,7 +515,7 @@ const hedefQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),tmpV=new THREE.Vector
 function dongu(now){
   requestAnimationFrame(dongu);
   const dt=Math.min(.05,(now-t0)/1000);t0=now;D.t+=dt;
-  if(!D.oyunda)return;
+  if(!D.oyunda||D.dur)return;
   if(D.basili&&W.auto)ates();
   // zoom (video + drone konumlari)
   D.zoom+=(D.zoomHedef-D.zoom)*Math.min(1,dt*10);cam.style.transform='scale('+D.zoom.toFixed(3)+')';
@@ -433,7 +549,7 @@ function dongu(now){
     d.x+=d.vx*dt;d.y+=d.vy*dt;if(Math.abs(d.x)>.9)d.vx*=-1;if(d.y<-.65||d.y>.35)d.vy*=-1;
     d.vx+=rnd(-.05,.05)*dt;d.vy+=rnd(-.03,.03)*dt;d.vx=Math.max(-.18,Math.min(.18,d.vx));d.vy=Math.max(-.08,Math.min(.08,d.vy));
     if(d.vur>0)d.vur-=dt;if(d.atesGor>0)d.atesGor-=dt;
-    d.atesT-=dt;if(d.atesT<=0&&!D.olu){d.atesT=rnd(2.6,5);d.atesGor=.18;SES.dronAtes();setTimeout(()=>{if(d.yok<=0&&D.oyunda)hasarAl(8)},180)}
+    d.atesT-=dt;if(d.atesT<=0&&!D.olu){d.atesT=rnd(2.6,5);d.atesGor=.18;SES.dronAtes();setTimeout(()=>{if(d.yok<=0&&D.oyunda&&!D.dur)hasarAl(8)},180)}
   }
   kovanGuncelle(dt);
   R.render(scene,camera);fxCiz(dt);
@@ -441,24 +557,56 @@ function dongu(now){
 
 /* ---------------- BASLAT ---------------- */
 let modelHazir=null,modelHata=false;
+D.dur=false;D.basladi=false;
 const kontrol=()=>{const y=$('#yukle');y.textContent=modelHata?'Tabanca modeli yüklenemedi (source/pistol.fbx ya da textures/ dosyalarını kontrol et).':(modelHazir===true?'Tabanca modeli hazır.':'Tabanca modeli yükleniyor…')};
 modelYukle().then(()=>{modelHazir=true;silahYerlestir();kontrol()}).catch(e=>{console.error(e);modelHata=true;kontrol()});
 rifleYukle().catch(e=>console.error('Tüfek yüklenemedi:',e));
 boyutla();addEventListener('resize',boyutla);addEventListener('orientationchange',()=>setTimeout(boyutla,200));
 dronlariKur();D.DR=DR;D.P=P;D.mz=()=>namluEkran();arayuz();requestAnimationFrame(dongu);
 
-$('#basla').addEventListener('click',async()=>{
+/* ---------------- MENU ---------------- */
+function panel(id){document.querySelectorAll('#ilk .panel').forEach(p=>p.hidden=p.id!==id)}
+function kartlar(){document.querySelectorAll('#ilk .kart').forEach(k=>k.classList.toggle('sec',k.dataset.s===AYAR.silah))}
+function menuAc(){
+  D.basili=false;D.dur=D.oyunda;$('#ilk').style.display='flex';document.body.classList.add('menuAcik');
+  $('#oynaYazi').textContent=D.basladi?'DEVAM':'OYNA';panel('pAna');kartlar();sesGuncelle();
+}
+function menuKapat(){$('#ilk').style.display='none';document.body.classList.remove('menuAcik');D.dur=false}
+function silahSec(id){
+  AYAR.silah=id;kaydet();
+  if(D.basladi&&W.id!==id){if(id==='tufek'&&!rifleHazir){bilgi('Tüfek yükleniyor…');AYAR.silah=W.id}else silahDegistir()}
+  kartlar();
+}
+async function oynaTik(){
   sesHazir();
-  const b=$('#basla');b.disabled=true;b.textContent='Açılıyor…';
+  if(D.basladi){menuKapat();return}
+  let durum='prompt';try{durum=(await navigator.permissions.query({name:'camera'})).state}catch(e){}
+  if(durum==='granted')baslat();else panel('pIzin');
+}
+async function baslat(){
+  sesHazir();
+  const b=$('#basla');b.disabled=true;b.firstElementChild.textContent='AÇILIYOR…';
   const ok=await kameraAc();
-  b.disabled=false;b.textContent=ok?'Kamerayı aç':'Tekrar dene';
-  if(!ok)return;                                       // anlasilir uyari #hata icinde, siyah ekran yok
-  $('#ilk').style.display='none';document.body.classList.add('oynuyor');D.oyunda=true;
+  b.disabled=false;b.firstElementChild.textContent=ok?'KAMERAYI AÇ':'TEKRAR DENE';
+  if(!ok){panel('pIzin');return}                       // anlasilir uyari #hata icinde, siyah ekran yok
+  D.basladi=true;menuKapat();document.body.classList.add('oynuyor');D.oyunda=true;
+  if(AYAR.silah!==W.id&&!(AYAR.silah==='tufek'&&!rifleHazir))silahDegistir();
   try{const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r)}catch(e){}
   try{await screen.orientation.lock('landscape')}catch(e){}
   setTimeout(boyutla,300);
   bilgi('Dronlara doğrult · NİŞAN yakınlaştırır · ATEŞ ateş eder',2800);
-});
+}
+$('#oyna').addEventListener('click',oynaTik);
+$('#basla').addEventListener('click',baslat);
+$('#bSilah').addEventListener('click',()=>{sesHazir();kartlar();panel('pSilah')});
+$('#bAyar').addEventListener('click',()=>{sesHazir();sesGuncelle();panel('pAyar')});
+document.querySelectorAll('#ilk .geri').forEach(b=>b.addEventListener('click',()=>panel('pAna')));
+document.querySelectorAll('#ilk .kart').forEach(k=>k.addEventListener('click',()=>{sesHazir();silahSec(k.dataset.s)}));
+document.querySelectorAll('#ilk .sw').forEach(b=>b.addEventListener('click',()=>{sesHazir();const a=b.dataset.a;if(a==='ses'){sesAcKapa();return}AYAR[a]=!AYAR[a];kaydet();sesGuncelle();if(a==='tit')titret(30)}));
+$('#vol').addEventListener('input',e=>{sesHazir();AYAR.vol=e.target.value/100;AYAR.ses=AYAR.vol>0;kaydet();sesGuncelle()});
+for(const id of ['#mSes','#gSes'])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();sesAcKapa()});
+$('#menuBtn').addEventListener('pointerdown',e=>{e.preventDefault();sesHazir();menuAc()});
+sesGuncelle();kartlar();
 // kamera akisi kopar/durursa uyar
 cam.addEventListener('pause',()=>{if(D.oyunda)cam.play().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.oyunda)cam.play().catch(()=>{})});
