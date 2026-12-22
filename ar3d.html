@@ -177,6 +177,7 @@ body.menuAcik .don{display:none!important}
         <div class="satir"><span>Ses</span><button class="sw" data-a="ses" aria-label="Ses"></button></div>
         <div class="satir"><span>Ses seviyesi</span><input type="range" id="vol" min="0" max="100" step="5" aria-label="Ses seviyesi"></div>
         <div class="satir"><span>Titreşim</span><button class="sw" data-a="tit" aria-label="Titreşim"></button></div>
+        <div class="satir"><span>Online'da dronlar<small>Sadece görüntü, ateş etmez</small></span><button class="sw" data-a="dronOnl" aria-label="Online dronlar"></button></div>
         <div class="satir"><span>Ekran sarsıntısı</span><button class="sw" data-a="sars" aria-label="Ekran sarsıntısı"></button></div>
         <button class="b ince geri"><span>‹ GERİ</span></button>
       </div>
@@ -241,7 +242,7 @@ D.P=null;D.DR=null;
 /* ---------------- yardimcilar ---------------- */
 function bilgi(t,ms=1400){const b=$('#bilgi');b.textContent=t;b.classList.add('on');clearTimeout(bilgi.t);bilgi.t=setTimeout(()=>b.classList.remove('on'),ms)}
 const rnd=(a,b)=>a+Math.random()*(b-a);
-const AYAR={ses:true,vol:.8,tit:true,sars:true,silah:'tabanca'};
+const AYAR={ses:true,vol:.8,tit:true,sars:true,dronOnl:true,silah:'tabanca'};
 try{Object.assign(AYAR,JSON.parse(localStorage.getItem('siper_ayar')||'{}'))}catch(e){}
 const kaydet=()=>{try{localStorage.setItem('siper_ayar',JSON.stringify(AYAR))}catch(e){}};
 function tamEkran(){
@@ -503,7 +504,7 @@ function patlama(x,y,b){
 function fxCiz(dt){
   X.setTransform(FX.dpr,0,0,FX.dpr,0,0);X.clearRect(0,0,FX.w,FX.h);Y.setTransform(FX.dpr,0,0,FX.dpr,0,0);Y.clearRect(0,0,FX.w,FX.h);
   // droneler
-  for(const d of DR){
+  for(const d of (D.online&&!AYAR.dronOnl?[]:DR)){
     if(d.yok>0)continue;const e=dronEkran(d);
     const ar=droneImg.naturalHeight?droneImg.naturalHeight/droneImg.naturalWidth:1.75;const w=e.w,h=w*ar;
     if(droneImg.complete&&droneImg.naturalWidth){X.save();X.translate(e.x,e.y);X.rotate(Math.sin(D.t*1.1+d.ph)*.06);
@@ -644,7 +645,7 @@ function dongu(now){
   if(D.flashT>0){D.flashT-=dt;const a=Math.min(1,Math.max(0,D.flashT/.06));flashMesh.material.opacity=a;mzLight.intensity=9*a;mzLight.position.copy(muzzleA.getWorldPosition(tmpV));
     flashMesh.quaternion.copy(camera.quaternion);flashMesh.rotation.z+=.0;if(D.flashT<=0){flashMesh.visible=false;mzLight.intensity=0}}
   // droneler
-  for(const d of DR){
+  for(const d of (D.online&&!AYAR.dronOnl?[]:DR)){
     if(d.yok>0){d.yok-=dt;if(d.yok<=0)dronYarat(d);continue}
     d.x+=d.vx*dt;d.y+=d.vy*dt;if(Math.abs(d.x)>.9)d.vx*=-1;if(d.y<-.65||d.y>.35)d.vy*=-1;
     d.vx+=rnd(-.25,.25)*dt;d.vy+=rnd(-.2,.2)*dt;d.vx=Math.max(-.4,Math.min(.4,d.vx));d.vy=Math.max(-.22,Math.min(.22,d.vy));
