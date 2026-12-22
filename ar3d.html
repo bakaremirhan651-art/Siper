@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<title>AR Tabanca 3B</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none}
+#sahne{position:fixed;inset:0;overflow:hidden}
+#cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;transition:transform .22s ease-out}
+#fx,#fx2,#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#hurt{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,#ff1a1acc 100%)}
+#hurt.on{animation:hurt .45s ease-out}
+@keyframes hurt{0%{opacity:1}100%{opacity:0}}
+#flashscr{position:absolute;inset:0;pointer-events:none;opacity:0;background:#ffd9a0}
+#nokta{position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:#fff;opacity:.55;pointer-events:none;box-shadow:0 0 3px #000}
+.shake{animation:shake .12s linear}
+@keyframes shake{0%{transform:translate(0,0)}25%{transform:translate(-.8vh,.5vh)}50%{transform:translate(.7vh,-.6vh)}75%{transform:translate(-.4vh,-.3vh)}100%{transform:translate(0,0)}}
+.ring{position:absolute;bottom:14vh;width:clamp(60px,18.5vh,96px);height:clamp(60px,18.5vh,96px);border-radius:50%;border:2px solid #ffffffd9;background:transparent;color:#fff;font:italic 700 clamp(10px,2.8vh,14px) system-ui,sans-serif;display:grid;place-items:center;padding:0;touch-action:none;z-index:5}
+.ring.on,.ring:active{background:#ffffff3d}
+#nisan{left:max(env(safe-area-inset-left),8.5vw)}
+#ates{right:max(env(safe-area-inset-right),5vw)}
+#ates:active{background:#ff4b3a73}
+#canno{position:absolute;left:max(env(safe-area-inset-left),3vw);top:12vh;z-index:4;pointer-events:none}
+#canno b{font:700 clamp(16px,4.8vh,24px) system-ui,sans-serif}
+#cubuk{width:6px;height:34vh;margin-top:1.2vh;border-radius:3px;background:#ffffff40;position:relative;overflow:hidden}
+#cubuk i{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:3px;height:100%;transition:height .2s}
+#mermi{position:absolute;right:max(env(safe-area-inset-right),3vw);top:4vh;z-index:4;text-align:right;font:700 clamp(16px,4.8vh,24px) system-ui,sans-serif}
+#mermi small{font-weight:500;font-size:.6em;opacity:.8}
+#mermi .seg{display:flex;flex-direction:column-reverse;gap:2px;margin-top:1vh;align-items:flex-end}
+#mermi .seg i{display:block;width:clamp(12px,3.2vh,18px);height:1.3vh;border-radius:2px;background:#fff}
+#mermi .seg i.b{background:#ffffff33}
+#skor{position:absolute;left:50%;top:2.5vh;transform:translateX(-50%);font:500 12px ui-monospace,monospace;letter-spacing:.12em;opacity:.85;z-index:4;text-shadow:0 1px 3px #000}
+#bilgi{position:absolute;left:50%;bottom:4vh;transform:translateX(-50%);background:#000a;padding:8px 14px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;z-index:6}
+#bilgi.on{opacity:1}
+.ekran{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b0f14;text-align:center;padding:24px}
+.ekran h1{margin:0;font-size:28px;letter-spacing:.04em}
+.ekran p{margin:0;max-width:440px;opacity:.85;line-height:1.5}
+.ekran button{font:700 18px system-ui,sans-serif;padding:14px 28px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;touch-action:manipulation}
+#hata{color:#ff9a8a;min-height:1.4em;max-width:440px;line-height:1.45}
+#yukle{opacity:.7;font-size:13px}
+#oldun{display:none;background:#200000e6}
+.don{display:none;position:fixed;inset:0;z-index:30;background:#000e;align-items:center;justify-content:center;text-align:center;font-size:20px;padding:24px}
+@media (orientation:portrait){body.oynuyor .don{display:flex}}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <video id="cam" autoplay playsinline muted webkit-playsinline></video>
+  <canvas id="fx"></canvas>
+  <canvas id="gl"></canvas>
+  <canvas id="fx2"></canvas>
+  <div id="nokta"></div>
+  <div id="hurt"></div>
+  <div id="flashscr"></div>
+  <div id="canno"><b id="canSayi">100</b><div id="cubuk"><i id="canDolu"></i></div></div>
+  <div id="mermi"><span id="m">17</span><small>/17</small><div class="seg" id="seg"></div></div>
+  <div id="skor">VURULAN DRON: 0</div>
+  <div id="bilgi"></div>
+  <button class="ring" id="nisan"><span>NİŞAN</span></button>
+  <button class="ring" id="ates"><span>ATEŞ</span></button>
+</div>
+
+<div class="ekran" id="ilk">
+  <h1>AR TABANCA 3B</h1>
+  <p>Kamera açılacak. İzin isteyince <b>İzin ver</b>'e dokun. Telefonu yan çevir, dronları vur.</p>
+  <button id="basla">Kamerayı aç</button>
+  <div id="yukle">Tabanca modeli yükleniyor…</div>
+  <div id="hata"></div>
+</div>
+<div class="ekran" id="oldun"><h1>VURULDUN</h1><p id="oldunSkor"></p><button id="tekrar">Tekrar oyna</button></div>
+<div class="don">Telefonu yan çevir</div>
+
+<script type="importmap">
+{"imports":{"three":"./js/three/build/three.module.min.js","three/addons/":"./js/three/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+const $=s=>document.querySelector(s);
+const MAX=17, DRON_CAN=3, DRON_SAYISI=3;
+const D={ammo:MAX,hp:100,kills:0,reload:0,zoom:1,zoomHedef:1,son:0,oyunda:false,olu:false,t:0,slideK:0,trigK:0,tepme:0,flashT:0,sarsintiT:0};
+window.oyun=D;                      // test icin durum
+D.P=null;D.DR=null;
+
+/* ---------------- yardimcilar ---------------- */
+function bilgi(t,ms=1400){const b=$('#bilgi');b.textContent=t;b.classList.add('on');clearTimeout(bilgi.t);bilgi.t=setTimeout(()=>b.classList.remove('on'),ms)}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function titret(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------------- SES (Web Audio) ---------------- */
+let ac=null,master=null,gur=null,yank=null;
+function sesHazir(){
+  try{
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=8;comp.attack.value=.002;comp.release.value=.2;
+      master=ac.createGain();master.gain.value=.9;master.connect(comp).connect(ac.destination);
+      gur=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate);const d=gur.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+      const n=Math.floor(ac.sampleRate*1.2),imp=ac.createBuffer(2,n,ac.sampleRate);
+      for(let c=0;c<2;c++){const x=imp.getChannelData(c);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
+      yank=ac.createConvolver();yank.buffer=imp;const w=ac.createGain();w.gain.value=.5;yank.connect(w).connect(master);
+    }
+    if(ac.state==='suspended')ac.resume();            // ilk dokunusta sesi ac
+  }catch(e){}
+}
+function nz(t0,dur,o={}){
+  const {tip='highpass',f=1000,q=.7,g=1,y=0}=o;
+  const s=ac.createBufferSource();s.buffer=gur;
+  const fl=ac.createBiquadFilter();fl.type=tip;fl.frequency.value=f;fl.Q.value=q;
+  const gn=ac.createGain();gn.gain.setValueAtTime(g,t0);gn.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  s.connect(fl).connect(gn);gn.connect(master);if(y){const yg=ac.createGain();yg.gain.value=y;gn.connect(yg).connect(yank)}
+  s.start(t0,Math.random()*.4,dur+.05);
+}
+function ton(t0,f0,f1,dur,g,tip='sine'){
+  const o=ac.createOscillator(),gn=ac.createGain();o.type=tip;
+  o.frequency.setValueAtTime(f0,t0);o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  gn.gain.setValueAtTime(g,t0);gn.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  o.connect(gn).connect(master);o.start(t0);o.stop(t0+dur+.05);
+}
+const SES={
+  ates(){if(!ac)return;const t=ac.currentTime+.005,r=.94+Math.random()*.12;
+    nz(t,.05,{f:2200*r,q:.5,g:1,y:.4});nz(t,.14,{tip:'bandpass',f:1400*r,q:.6,g:.8,y:.5});nz(t,.45,{tip:'lowpass',f:900*r,q:.4,g:.9,y:.8});
+    ton(t,190*r,38,.32,1);ton(t,95*r,30,.45,.7);nz(t+.012,.9,{tip:'lowpass',f:2600,q:.3,g:.35,y:1});
+    nz(t+.16,.05,{tip:'bandpass',f:4200,q:3,g:.25});ton(t+.2,2600,1800,.05,.04,'triangle')},
+  bos(){if(!ac)return;const t=ac.currentTime;nz(t,.025,{tip:'bandpass',f:2600,q:4,g:.6});nz(t+.01,.05,{tip:'bandpass',f:900,q:4,g:.5})},
+  doldur(){if(!ac)return;const t=ac.currentTime;
+    nz(t,.05,{tip:'bandpass',f:1500,q:4,g:.7});ton(t,160,90,.08,.5);
+    nz(t+.6,.03,{tip:'bandpass',f:2200,q:4,g:.5});ton(t+.6,140,80,.1,.6);
+    nz(t+1.1,.03,{tip:'bandpass',f:1900,q:4,g:.9});nz(t+1.17,.04,{tip:'bandpass',f:3200,q:4,g:.6});ton(t+1.1,260,120,.07,.5)},
+  isabet(){if(!ac)return;const t=ac.currentTime;ton(t,1800,900,.07,.25,'triangle');nz(t,.05,{tip:'bandpass',f:3000,q:2,g:.3})},
+  patla(){if(!ac)return;const t=ac.currentTime;nz(t,.5,{tip:'lowpass',f:1200,q:.5,g:1,y:.6});ton(t,140,28,.5,.9);nz(t+.05,.25,{tip:'highpass',f:2500,q:.5,g:.3})},
+  hasar(){if(!ac)return;const t=ac.currentTime;ton(t,120,45,.18,.8);nz(t,.1,{tip:'lowpass',f:700,q:.5,g:.8})},
+  dronAtes(){if(!ac)return;const t=ac.currentTime;ton(t,900,300,.12,.12,'sawtooth')}
+};
+
+/* ---------------- KAMERA ---------------- */
+const cam=$('#cam');
+function hataMetni(e){
+  const n=e&&e.name;
+  if(!window.isSecureContext)return 'Güvenli bağlantı (https) gerekli. Sayfayı https:// adresinden aç.';
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return 'Bu tarayıcı kamerayı desteklemiyor. Chrome ya da Safari ile aç.';
+  if(n==='NotAllowedError'||n==='SecurityError')return 'Kamera izni verilmedi. Adres çubuğundaki kilit simgesinden kamerayı "İzin ver" yap, sonra sayfayı yenile.';
+  if(n==='NotFoundError')return 'Kamera bulunamadı.';
+  if(n==='NotReadableError')return 'Kamera başka bir uygulama tarafından kullanılıyor. Diğer uygulamaları kapat.';
+  return 'Kamera açılamadı: '+(n||'bilinmeyen hata');
+}
+async function kameraAc(){
+  $('#hata').textContent='';
+  try{
+    let st;
+    try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
+    catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'))st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e}
+    cam.srcObject=st;await cam.play().catch(()=>{});
+    return true;
+  }catch(e){$('#hata').textContent=hataMetni(e);return false}
+}
+
+/* ---------------- 3B SAHNE ---------------- */
+const glc=$('#gl');
+const R=new THREE.WebGLRenderer({canvas:glc,antialias:true,alpha:true,powerPreference:'high-performance'});
+R.setClearColor(0x000000,0);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(48,2,.01,50);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=1.3;
+const gunLight=new THREE.DirectionalLight(0xffffff,3.2);gunLight.position.set(-.5,1,.9);scene.add(gunLight);
+scene.add(new THREE.AmbientLight(0xffffff,.8));
+const mzLight=new THREE.PointLight(0xffb060,0,2.2,2);scene.add(mzLight);
+
+const gun=new THREE.Group();scene.add(gun);        // tum tabanca (poz/titresim)
+const rig=new THREE.Group();gun.add(rig);          // modelin kendisi
+const P={};                                        // parcalar: pistol, slide, trigger, mag, bullet, bullet_1
+const SLIDE0=new THREE.Vector3(),TRIG0=new THREE.Vector3(),MAG0=new THREE.Vector3();
+const muzzle=new THREE.Object3D();rig.add(muzzle);
+function alevDokusu(){
+  const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');
+  const g=x.createRadialGradient(64,64,0,64,64,60);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.18,'rgba(255,236,170,.95)');g.addColorStop(.45,'rgba(255,150,40,.55)');g.addColorStop(1,'rgba(255,90,0,0)');
+  x.fillStyle=g;x.fillRect(0,0,128,128);
+  x.translate(64,64);x.fillStyle='rgba(255,220,140,.8)';
+  for(let i=0;i<7;i++){x.rotate(6.283/7+(i%2?.2:-.15));x.beginPath();x.moveTo(-3,0);x.lineTo(0,-(34+(i%3)*12));x.lineTo(3,0);x.fill()}
+  return new THREE.CanvasTexture(c);
+}
+const flashMesh=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({map:alevDokusu(),color:0xffffff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+flashMesh.visible=false;
+
+const TL=new THREE.TextureLoader();
+function tex(ad,srgb,ters){
+  return new Promise(ok=>TL.load('textures/'+ad,t=>{
+    if(ters){ // smoothness -> roughness (1 - deger)
+      const c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;const x=c.getContext('2d');
+      x.drawImage(t.image,0,0);x.globalCompositeOperation='difference';x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+      const t2=new THREE.CanvasTexture(c);t2.flipY=true;t2.anisotropy=4;ok(t2);return}
+    if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;ok(t)},undefined,()=>{console.error('doku yuklenemedi: textures/'+ad);ok(null)}));
+}
+async function modelYukle(){
+  const [map,nrm,met,smo,ao]=await Promise.all([tex('pistolcolor.png',true),tex('pistolNormal.png'),tex('pistolMetallic.png'),tex('pistolSmoothness.png',false,true),tex('pistolAO.png')]);
+  const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(2.4,2.4,2.5),map:map||null,normalMap:nrm||null,metalnessMap:met||null,metalness:met?1:.6,roughnessMap:smo||null,roughness:smo?1:.5,aoMap:ao||null,aoMapIntensity:1,envMapIntensity:2.0});
+  // FBX icindeki eski dis yollar (source/*.png) 404 vermesin: bos 1px resim don
+  const bos='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  const yonetici=new THREE.LoadingManager();yonetici.setURLModifier(u=>/\.(png|jpe?g|tga|tif)$/i.test(u)&&!u.startsWith('data:')?bos:u);
+  return new Promise((ok,hata)=>new FBXLoader(yonetici).load('source/pistol.fbx',o=>{
+    const ad=n=>(n&&n.name||'').toLowerCase();
+    o.traverse(n=>{
+      if(n.isMesh){n.material=mat;if(n.geometry.attributes.uv&&!n.geometry.attributes.uv1)n.geometry.setAttribute('uv1',n.geometry.attributes.uv);
+        n.frustumCulled=false;P[ad(n)]=n}
+      else if(ad(n)==='pistol')P.pistol=n;
+    });
+    // modeli merkezle ve boyutlandir (uzunluk ~ .30 birim), namlu +z yonunde
+    const b=new THREE.Box3().setFromObject(o),c=b.getCenter(new THREE.Vector3()),s=b.getSize(new THREE.Vector3());
+    o.position.sub(c);const k=.30/Math.max(s.x,s.y,s.z);rig.scale.setScalar(k);rig.add(o);
+    if(P.slide)SLIDE0.copy(P.slide.position);if(P.trigger)TRIG0.copy(P.trigger.position);if(P.mag)MAG0.copy(P.mag.position);
+    // namlu ucu: slide'in on-ust noktasi (rig yerel uzayi)
+    rig.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(P.slide||o);const on=new THREE.Vector3((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z);
+    muzzle.position.copy(rig.worldToLocal(on.clone()));
+    flashMesh.scale.setScalar(.15/k);muzzle.add(flashMesh);
+    ok(true)},undefined,hata));
+}
+function silahYerlestir(){
+  gun.position.set(.165,-.14,-.52);
+  gun.lookAt(new THREE.Vector3(.02,-.04,-3));       // namlu (+z) ekran merkezine bakar
+  gun.userData.p0=gun.position.clone();gun.userData.q0=gun.quaternion.clone();
+}
+function boyutla(){
+  const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+  R.setPixelRatio(dpr);R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  fxc.width=fxc2.width=Math.round(w*dpr);fxc.height=fxc2.height=Math.round(h*dpr);FX.dpr=dpr;FX.w=w;FX.h=h;
+}
+
+/* ---------------- 2B EFEKT KATMANI ---------------- */
+const fxc=$('#fx'),X=fxc.getContext('2d'),fxc2=$('#fx2'),Y=fxc2.getContext('2d');
+const FX={dpr:1,w:1,h:1,parts:[],izler:[],halka:[],isaret:0,isaretKirmizi:false};
+const droneImg=new Image();droneImg.src='drone.webp';
+const DR=[];
+function dronYarat(d){
+  d.x=rnd(-.8,.8);d.y=rnd(-.55,.2);d.s=rnd(.8,1.3);d.hp=DRON_CAN;d.vx=rnd(-.1,.1);d.vy=rnd(-.05,.05);
+  d.ph=rnd(0,6.28);d.atesT=rnd(2,4.5);d.yok=0;d.vur=0;return d;
+}
+function dronlariKur(){DR.length=0;for(let i=0;i<DRON_SAYISI;i++)DR.push(dronYarat({}))}
+function dronEkran(d){ // ekran koordinati (zoom ile)
+  const z=D.zoom,cx=FX.w/2,cy=FX.h/2,u=Math.min(FX.w,FX.h*1.6);
+  const w=FX.h*.30*d.s*z, h=w*360/206*.62;       // drone gorseli oranli
+  return {x:cx+d.x*FX.w*.5*z+Math.sin(D.t*.9+d.ph)*FX.h*.02*z,y:cy+d.y*FX.h*.5*z+Math.cos(D.t*1.3+d.ph)*FX.h*.015*z,w:FX.h*.28*d.s*z,r:FX.h*.075*d.s*z};
+}
+function parcacik(x,y,n,renk,hiz,omur,boy){
+  for(let i=0;i<n&&FX.parts.length<260;i++){const a=rnd(0,6.28),v=rnd(.3,1)*hiz;FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,o:omur*rnd(.6,1),c:renk,b:boy*rnd(.6,1.2)})}
+}
+function patlama(x,y,b){
+  FX.halka.push({x,y,t:0,o:.45,r:b});
+  parcacik(x,y,26,'#ff9a2a',FX.h*.7,.6,FX.h*.012);parcacik(x,y,16,'#ffe08a',FX.h*.9,.4,FX.h*.008);parcacik(x,y,12,'#555',FX.h*.35,.9,FX.h*.018);
+}
+function fxCiz(dt){
+  X.setTransform(FX.dpr,0,0,FX.dpr,0,0);X.clearRect(0,0,FX.w,FX.h);Y.setTransform(FX.dpr,0,0,FX.dpr,0,0);Y.clearRect(0,0,FX.w,FX.h);
+  // droneler
+  for(const d of DR){
+    if(d.yok>0)continue;const e=dronEkran(d);
+    const ar=droneImg.naturalHeight?droneImg.naturalHeight/droneImg.naturalWidth:1.75;const w=e.w,h=w*ar;
+    if(droneImg.complete&&droneImg.naturalWidth){X.save();X.translate(e.x,e.y);X.rotate(Math.sin(D.t*1.1+d.ph)*.06);
+      X.globalAlpha=d.vur>0?.55:1;X.drawImage(droneImg,-w/2,-h/2,w,h);X.restore()}
+    // kirmizi isaret ve can
+    X.fillStyle='#ff3b2f';X.beginPath();X.moveTo(e.x-7,e.y-h/2-18);X.lineTo(e.x+7,e.y-h/2-18);X.lineTo(e.x,e.y-h/2-6);X.fill();
+    if(d.hp<DRON_CAN){X.fillStyle='#0008';X.fillRect(e.x-18,e.y-h/2-26,36,3);X.fillStyle='#ff3b2f';X.fillRect(e.x-18,e.y-h/2-26,36*d.hp/DRON_CAN,3)}
+    if(d.atesGor>0){X.strokeStyle='rgba(255,60,40,'+d.atesGor*4+')';X.lineWidth=2;X.beginPath();X.moveTo(e.x,e.y);X.lineTo(FX.w/2+rnd(-30,30),FX.h);X.stroke()}
+  }
+  // mermi izleri (tracer)
+  for(let i=FX.izler.length-1;i>=0;i--){const z=FX.izler[i];z.t+=dt;if(z.t>z.o){FX.izler.splice(i,1);continue}
+    const a=1-z.t/z.o;Y.strokeStyle='rgba(255,230,160,'+a*.9+')';Y.lineWidth=2.2*a+.6;Y.beginPath();Y.moveTo(z.x0,z.y0);Y.lineTo(z.x0+(z.x1-z.x0)*Math.min(1,z.t/.05),z.y0+(z.y1-z.y0)*Math.min(1,z.t/.05));Y.stroke()}
+  // halkalar
+  for(let i=FX.halka.length-1;i>=0;i--){const h=FX.halka[i];h.t+=dt;if(h.t>h.o){FX.halka.splice(i,1);continue}
+    const k=h.t/h.o;const g=Y.createRadialGradient(h.x,h.y,0,h.x,h.y,h.r*(.3+k*1.1));g.addColorStop(0,'rgba(255,240,180,'+(1-k)+')');g.addColorStop(.5,'rgba(255,120,30,'+(.8*(1-k))+')');g.addColorStop(1,'rgba(255,60,0,0)');Y.fillStyle=g;Y.beginPath();Y.arc(h.x,h.y,h.r*(.3+k*1.1),0,6.28);Y.fill()}
+  // parcaciklar
+  for(let i=FX.parts.length-1;i>=0;i--){const p=FX.parts[i];p.t+=dt;if(p.t>p.o){FX.parts.splice(i,1);continue}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=FX.h*.9*dt;p.vx*=.985;const a=1-p.t/p.o;Y.globalAlpha=a;Y.fillStyle=p.c;Y.beginPath();Y.arc(p.x,p.y,p.b*(.5+a*.5),0,6.28);Y.fill();Y.globalAlpha=1}
+  // isabet isareti
+  if(FX.isaret>0){FX.isaret-=dt;const a=Math.max(0,FX.isaret/.16),cx=FX.w/2,cy=FX.h/2,s=FX.h*.028;
+    Y.strokeStyle=FX.isaretKirmizi?'rgba(255,60,40,'+a+')':'rgba(255,255,255,'+a+')';Y.lineWidth=2.4;Y.beginPath();
+    Y.moveTo(cx-s,cy-s);Y.lineTo(cx-s*.4,cy-s*.4);Y.moveTo(cx+s,cy-s);Y.lineTo(cx+s*.4,cy-s*.4);Y.moveTo(cx-s,cy+s);Y.lineTo(cx-s*.4,cy+s*.4);Y.moveTo(cx+s,cy+s);Y.lineTo(cx+s*.4,cy+s*.4);Y.stroke()}
+}
+
+/* ---------------- KOVAN (3B) ---------------- */
+const kovanlar=[];
+const kovanGeo=new THREE.CylinderGeometry(.0032,.0032,.0115,10),kovanMat=new THREE.MeshStandardMaterial({color:0xd9a441,metalness:1,roughness:.35});
+function kovanAt(){
+  while(kovanlar.length>=8){const k=kovanlar.shift();scene.remove(k.m)}
+  const m=new THREE.Mesh(kovanGeo,kovanMat);const p=new THREE.Vector3();
+  if(P.slide){P.slide.getWorldPosition(p)}else gun.getWorldPosition(p);p.y+=.012;
+  m.position.copy(p);m.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));scene.add(m);
+  kovanlar.push({m,v:new THREE.Vector3(rnd(.25,.45),rnd(.28,.5),rnd(.02,.12)),w:new THREE.Vector3(rnd(-12,12),rnd(-12,12),rnd(-12,12)),t:0});
+}
+function kovanGuncelle(dt){
+  for(let i=kovanlar.length-1;i>=0;i--){const k=kovanlar[i];k.t+=dt;if(k.t>1.3){scene.remove(k.m);kovanlar.splice(i,1);continue}
+    k.v.y-=1.4*dt;k.m.position.addScaledVector(k.v,dt);k.m.rotation.x+=k.w.x*dt;k.m.rotation.y+=k.w.y*dt;k.m.rotation.z+=k.w.z*dt;
+    k.m.material.transparent=false}
+}
+
+/* ---------------- OYUN MEKANIGI ---------------- */
+function namluEkran(){
+  const v=new THREE.Vector3();muzzle.getWorldPosition(v);v.project(camera);return {x:(v.x*.5+.5)*FX.w,y:(-v.y*.5+.5)*FX.h};
+}
+function arayuz(){
+  $('#m').textContent=D.reload>0?'…':D.ammo;
+  const s=$('#seg');if(s.children.length!==MAX){s.innerHTML='';for(let i=0;i<MAX;i++)s.appendChild(document.createElement('i'))}
+  for(let i=0;i<MAX;i++)s.children[i].className=i<D.ammo?'':'b';
+  $('#canSayi').textContent=Math.max(0,Math.round(D.hp));$('#canDolu').style.height=Math.max(0,D.hp)+'%';
+  $('#skor').textContent='VURULAN DRON: '+D.kills;
+}
+function doldur(){
+  if(D.reload>0||D.ammo===MAX||D.olu)return;
+  D.reload=.0001;SES.doldur();bilgi('Dolduruluyor…',1500);arayuz();
+}
+function ates(){
+  if(!D.oyunda||D.olu)return;
+  const t=performance.now();if(t-D.son<150)return;D.son=t;
+  if(D.reload>0)return;
+  if(D.ammo<=0){SES.bos();bilgi('Mermi bitti — dolduruluyor',1000);doldur();return}
+  D.ammo--;arayuz();
+  D.slideK=1;D.trigK=1;D.tepme=1;D.flashT=.06;D.sarsintiT=.12;
+  SES.ates();titret([22,12,10]);kovanAt();
+  // ekran sarsintisi
+  const s=$('#sahne');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake');
+  // namlu alevi + anlik isik
+  flashMesh.visible=true;flashMesh.material.opacity=1;flashMesh.rotation.z=rnd(0,6.28);mzLight.intensity=9;
+  const fs=$('#flashscr');fs.style.opacity=.10;setTimeout(()=>fs.style.opacity=0,45);
+  // mermi izi + isabet
+  const mz=namluEkran(),cx=FX.w/2,cy=FX.h/2;
+  FX.izler.push({x0:mz.x,y0:mz.y,x1:cx,y1:cy,t:0,o:.09});
+  parcacik(mz.x,mz.y,5,'#ffd27a',FX.h*.5,.18,FX.h*.006);
+  let vurdu=null,enYakin=1e9;
+  for(const d of DR){if(d.yok>0)continue;const e=dronEkran(d);const dist=Math.hypot(e.x-cx,e.y-cy);if(dist<e.r*1.25&&dist<enYakin){enYakin=dist;vurdu=d}}
+  if(vurdu){
+    const e=dronEkran(vurdu);vurdu.hp--;vurdu.vur=.12;
+    parcacik(e.x,e.y,14,'#ffd84a',FX.h*.8,.35,FX.h*.007);parcacik(e.x,e.y,6,'#fff',FX.h*.5,.2,FX.h*.005);
+    FX.isaret=.16;FX.isaretKirmizi=vurdu.hp<=0;SES.isabet();
+    if(vurdu.hp<=0){vurdu.yok=1.6;D.kills++;patlama(e.x,e.y,FX.h*.2);SES.patla();titret(40);arayuz()}
+  }
+  if(D.ammo===0)setTimeout(doldur,350);
+}
+function hasarAl(m){
+  if(D.olu)return;D.hp-=m;D.hp=Math.max(0,D.hp);
+  const h=$('#hurt');h.classList.remove('on');void h.offsetWidth;h.classList.add('on');
+  SES.hasar();titret([80,40,60]);arayuz();
+  if(D.hp<=0)oldu();
+}
+function oldu(){D.olu=true;$('#oldunSkor').textContent='Vurduğun dron: '+D.kills;$('#oldun').style.display='flex';D.zoomHedef=1;nisanKapat()}
+function yenidenBasla(){
+  D.hp=100;D.ammo=MAX;D.kills=0;D.reload=0;D.olu=false;$('#oldun').style.display='none';dronlariKur();arayuz();
+}
+let nisanAcik=false;
+function nisanKapat(){nisanAcik=false;D.zoomHedef=1;$('#nisan').classList.remove('on')}
+$('#nisan').addEventListener('pointerdown',e=>{e.preventDefault();sesHazir();nisanAcik=!nisanAcik;D.zoomHedef=nisanAcik?2.2:1;$('#nisan').classList.toggle('on',nisanAcik)});
+$('#ates').addEventListener('pointerdown',e=>{e.preventDefault();sesHazir();ates()});
+$('#mermi').addEventListener('pointerdown',e=>{e.preventDefault();sesHazir();doldur()});
+$('#tekrar').addEventListener('click',()=>{sesHazir();yenidenBasla()});
+for(const ev of ['gesturestart','gesturechange','gestureend','dblclick','contextmenu'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});   // kayma/zoom yok
+
+/* ---------------- ANA DONGU ---------------- */
+let t0=performance.now();
+const hedefQ=new THREE.Quaternion(),tmpE=new THREE.Euler(),tmpV=new THREE.Vector3();
+function dongu(now){
+  requestAnimationFrame(dongu);
+  const dt=Math.min(.05,(now-t0)/1000);t0=now;D.t+=dt;
+  if(!D.oyunda)return;
+  // zoom (video + drone konumlari)
+  D.zoom+=(D.zoomHedef-D.zoom)*Math.min(1,dt*10);cam.style.transform='scale('+D.zoom.toFixed(3)+')';
+  gun.visible=D.zoom<1.5;
+  // tabanca hareketi: nefes + tepme
+  const s=D.t,bx=Math.sin(s*1.1)*.0012,by=Math.sin(s*.9+1)*.0016;
+  D.tepme=Math.max(0,D.tepme-dt*7);
+  let yaw=0,pitch=0,dip=0;
+  // doldurma animasyonu
+  if(D.reload>0){D.reload+=dt;const r=D.reload/1.6;
+    dip=Math.sin(Math.min(1,r)*Math.PI)*.11;pitch=-Math.sin(Math.min(1,r)*Math.PI)*.35;yaw=Math.sin(Math.min(1,r)*Math.PI)*.15;
+    if(P.mag){const q=r<.2?0:r<.4?(r-.2)/.2:r<.7?1:r<.9?1-(r-.7)/.2:0;P.mag.position.set(MAG0.x,MAG0.y-q*14,MAG0.z)}
+    if(r>=1){D.reload=0;D.ammo=MAX;if(P.mag)P.mag.position.copy(MAG0);arayuz()}}
+  gun.position.set(gun.userData.p0.x+bx+(D.tepme*.004)*Math.sin(s*60),gun.userData.p0.y+by-dip-D.tepme*.006,gun.userData.p0.z+D.tepme*.045);
+  tmpE.set(pitch+D.tepme*.16,yaw,D.tepme*.02);hedefQ.setFromEuler(tmpE);gun.quaternion.copy(gun.userData.q0).multiply(hedefQ);
+  // slide + tetik
+  D.slideK=Math.max(0,D.slideK-dt*7);D.trigK=Math.max(0,D.trigK-dt*10);
+  const bos=D.ammo<=0&&D.reload===0;
+  let sl=D.slideK;if(bos)sl=Math.max(sl,.85);
+  if(D.reload>0){const r=D.reload/1.6;sl=r>.9?Math.sin((r-.9)/.1*Math.PI)*.9:(r>.8?.9:sl)}
+  if(P.slide)P.slide.position.set(SLIDE0.x,SLIDE0.y,SLIDE0.z-sl*4.6);
+  if(P.trigger)P.trigger.position.set(TRIG0.x,TRIG0.y,TRIG0.z-D.trigK*1.1);
+  // bos sarjor: ust mermiler gizlensin
+  const mermiVar=D.ammo>0||D.reload>0;if(P.bullet)P.bullet.visible=mermiVar;if(P.bullet_1)P.bullet_1.visible=mermiVar;
+  // namlu alevi
+  if(D.flashT>0){D.flashT-=dt;const a=Math.min(1,Math.max(0,D.flashT/.06));flashMesh.material.opacity=a;mzLight.intensity=9*a;mzLight.position.copy(muzzle.getWorldPosition(tmpV));
+    flashMesh.quaternion.copy(camera.quaternion);flashMesh.rotation.z+=.0;if(D.flashT<=0){flashMesh.visible=false;mzLight.intensity=0}}
+  // droneler
+  for(const d of DR){
+    if(d.yok>0){d.yok-=dt;if(d.yok<=0)dronYarat(d);continue}
+    d.x+=d.vx*dt;d.y+=d.vy*dt;if(Math.abs(d.x)>.9)d.vx*=-1;if(d.y<-.65||d.y>.35)d.vy*=-1;
+    d.vx+=rnd(-.05,.05)*dt;d.vy+=rnd(-.03,.03)*dt;d.vx=Math.max(-.18,Math.min(.18,d.vx));d.vy=Math.max(-.08,Math.min(.08,d.vy));
+    if(d.vur>0)d.vur-=dt;if(d.atesGor>0)d.atesGor-=dt;
+    d.atesT-=dt;if(d.atesT<=0&&!D.olu){d.atesT=rnd(2.6,5);d.atesGor=.18;SES.dronAtes();setTimeout(()=>{if(d.yok<=0&&D.oyunda)hasarAl(8)},180)}
+  }
+  kovanGuncelle(dt);
+  R.render(scene,camera);fxCiz(dt);
+}
+
+/* ---------------- BASLAT ---------------- */
+let modelHazir=null,modelHata=false;
+const kontrol=()=>{const y=$('#yukle');y.textContent=modelHata?'Tabanca modeli yüklenemedi (source/pistol.fbx ya da textures/ dosyalarını kontrol et).':(modelHazir===true?'Tabanca modeli hazır.':'Tabanca modeli yükleniyor…')};
+modelYukle().then(()=>{modelHazir=true;silahYerlestir();kontrol()}).catch(e=>{console.error(e);modelHata=true;kontrol()});
+boyutla();addEventListener('resize',boyutla);addEventListener('orientationchange',()=>setTimeout(boyutla,200));
+dronlariKur();D.DR=DR;D.P=P;D.mz=()=>namluEkran();arayuz();requestAnimationFrame(dongu);
+
+$('#basla').addEventListener('click',async()=>{
+  sesHazir();
+  const b=$('#basla');b.disabled=true;b.textContent='Açılıyor…';
+  const ok=await kameraAc();
+  b.disabled=false;b.textContent=ok?'Kamerayı aç':'Tekrar dene';
+  if(!ok)return;                                       // anlasilir uyari #hata icinde, siyah ekran yok
+  $('#ilk').style.display='none';document.body.classList.add('oynuyor');D.oyunda=true;
+  try{const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r)}catch(e){}
+  try{await screen.orientation.lock('landscape')}catch(e){}
+  setTimeout(boyutla,300);
+  bilgi('Dronlara doğrult · NİŞAN yakınlaştırır · ATEŞ ateş eder',2800);
+});
+// kamera akisi kopar/durursa uyar
+cam.addEventListener('pause',()=>{if(D.oyunda)cam.play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.oyunda)cam.play().catch(()=>{})});
+</script>
+</body>
+</html>
