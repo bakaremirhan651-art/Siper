@@ -380,20 +380,36 @@ function boyutla(){
   fxc.width=fxc2.width=Math.round(w*dpr);fxc.height=fxc2.height=Math.round(h*dpr);FX.dpr=dpr;FX.w=w;FX.h=h;
 }
 
+/* ---------------- SENSOR (telefon donunce dronlar dunyada sabit kalsin, silah yatsin) ---------------- */
+const SN={yaw:0,pit:0,roll:0,y0:null,p0:0,var:false,dy:0,dp:0,lean:0};
+const _q=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),_e=new THREE.Euler(),_v=new THREE.Vector3(),_zz=new THREE.Vector3(0,0,1);
+addEventListener('deviceorientation',ev=>{
+  if(ev.beta==null||ev.alpha==null)return;
+  const d=Math.PI/180,ang=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+  _e.set(ev.beta*d,ev.alpha*d,-ev.gamma*d,'YXZ');_q.setFromEuler(_e);_q.multiply(_q1);_q.multiply(new THREE.Quaternion().setFromAxisAngle(_zz,-ang*d));
+  _v.set(0,0,-1).applyQuaternion(_q);SN.yaw=Math.atan2(_v.x,-_v.z)/d;SN.pit=Math.asin(Math.max(-1,Math.min(1,_v.y)))/d;
+  _v.set(1,0,0).applyQuaternion(_q);SN.roll=Math.asin(Math.max(-1,Math.min(1,_v.y)));   // yana yatma (rad)
+  if(SN.y0===null){SN.y0=SN.yaw;SN.p0=SN.pit}SN.var=true;
+});
+async function sensorIzni(){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}}
+const dar=a=>((a+540)%360)-180;
+window.sensor=SN;
+
 /* ---------------- 2B EFEKT KATMANI ---------------- */
 const fxc=$('#fx'),X=fxc.getContext('2d'),fxc2=$('#fx2'),Y=fxc2.getContext('2d');
 const FX={dpr:1,w:1,h:1,parts:[],izler:[],halka:[],isaret:0,isaretKirmizi:false};
 const droneImg=new Image();droneImg.src='drone.webp';
 const DR=[];
 function dronYarat(d){
-  d.x=rnd(-.8,.8);d.y=rnd(-.55,.2);d.s=rnd(.8,1.3);d.hp=DRON_CAN;d.vx=rnd(-.1,.1);d.vy=rnd(-.05,.05);
+  d.x=rnd(-.8,.8);d.y=rnd(-.55,.2);d.s=rnd(.8,1.3);d.hp=DRON_CAN;d.vx=rnd(-.25,.25)*(Math.random()<.5?-1:1);d.vy=rnd(-.1,.1);
   d.ph=rnd(0,6.28);d.atesT=rnd(2,4.5);d.yok=0;d.vur=0;return d;
 }
 function dronlariKur(){DR.length=0;for(let i=0;i<DRON_SAYISI;i++)DR.push(dronYarat({}))}
 function dronEkran(d){ // ekran koordinati (zoom ile)
   const z=D.zoom,cx=FX.w/2,cy=FX.h/2,u=Math.min(FX.w,FX.h*1.6);
   const w=FX.h*.30*d.s*z, h=w*360/206*.62;       // drone gorseli oranli
-  return {x:cx+d.x*FX.w*.5*z+Math.sin(D.t*.9+d.ph)*FX.h*.02*z,y:cy+d.y*FX.h*.5*z+Math.cos(D.t*1.3+d.ph)*FX.h*.015*z,w:FX.h*.28*d.s*z,r:FX.h*.075*d.s*z};
+  const pd=FX.w/62;   // 1 derece = kac piksel
+  return {x:cx+(d.x*FX.w*.5-SN.dy*pd)*z+Math.sin(D.t*.9+d.ph)*FX.h*.02*z,y:cy+(d.y*FX.h*.5+SN.dp*pd)*z+Math.cos(D.t*1.3+d.ph)*FX.h*.015*z,w:FX.h*.28*d.s*z,r:FX.h*.075*d.s*z};
 }
 function parcacik(x,y,n,renk,hiz,omur,boy){
   for(let i=0;i<n&&FX.parts.length<260;i++){const a=rnd(0,6.28),v=rnd(.3,1)*hiz;FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,o:omur*rnd(.6,1),c:renk,b:boy*rnd(.6,1.2)})}
@@ -520,6 +536,7 @@ function dongu(now){
   // zoom (video + drone konumlari)
   D.zoom+=(D.zoomHedef-D.zoom)*Math.min(1,dt*10);cam.style.transform='scale('+D.zoom.toFixed(3)+')';
   gun.visible=D.zoom<1.5;
+  if(SN.var){SN.dy=dar(SN.yaw-SN.y0);SN.dp=SN.pit-SN.p0;SN.lean+=(SN.roll-SN.lean)*Math.min(1,dt*8)}
   // tabanca hareketi: nefes + tepme
   const s=D.t,bx=Math.sin(s*1.1)*.0012,by=Math.sin(s*.9+1)*.0016;
   D.tepme=Math.max(0,D.tepme-dt*7);
@@ -529,8 +546,8 @@ function dongu(now){
     dip=Math.sin(Math.min(1,r)*Math.PI)*.11;pitch=-Math.sin(Math.min(1,r)*Math.PI)*.35;yaw=Math.sin(Math.min(1,r)*Math.PI)*.15;
     if(P.mag){const q=r<.2?0:r<.4?(r-.2)/.2:r<.7?1:r<.9?1-(r-.7)/.2:0;P.mag.position.set(MAG0.x,MAG0.y-q*14,MAG0.z)}
     if(r>=1){D.reload=0;D.ammo=W.max;if(P.mag)P.mag.position.copy(MAG0);arayuz()}}
-  gun.position.set(gun.userData.p0.x+bx+(D.tepme*.004)*Math.sin(s*60),gun.userData.p0.y+by-dip-D.tepme*.006,gun.userData.p0.z+D.tepme*W.kz);
-  tmpE.set(pitch+D.tepme*W.kick,yaw,D.tepme*.02);hedefQ.setFromEuler(tmpE);gun.quaternion.copy(gun.userData.q0).multiply(hedefQ);
+  gun.position.set(gun.userData.p0.x+bx-SN.lean*.05+(D.tepme*.004)*Math.sin(s*60),gun.userData.p0.y+by-dip-D.tepme*.006,gun.userData.p0.z+D.tepme*W.kz);
+  const ln=Math.max(-.7,Math.min(.7,SN.lean*.9));tmpE.set(pitch+D.tepme*W.kick,yaw,D.tepme*.02+ln);hedefQ.setFromEuler(tmpE);gun.quaternion.copy(gun.userData.q0).multiply(hedefQ);
   // slide + tetik
   D.slideK=Math.max(0,D.slideK-dt*7);D.trigK=Math.max(0,D.trigK-dt*10);
   const bos=D.ammo<=0&&D.reload===0;
@@ -547,7 +564,7 @@ function dongu(now){
   for(const d of DR){
     if(d.yok>0){d.yok-=dt;if(d.yok<=0)dronYarat(d);continue}
     d.x+=d.vx*dt;d.y+=d.vy*dt;if(Math.abs(d.x)>.9)d.vx*=-1;if(d.y<-.65||d.y>.35)d.vy*=-1;
-    d.vx+=rnd(-.05,.05)*dt;d.vy+=rnd(-.03,.03)*dt;d.vx=Math.max(-.18,Math.min(.18,d.vx));d.vy=Math.max(-.08,Math.min(.08,d.vy));
+    d.vx+=rnd(-.25,.25)*dt;d.vy+=rnd(-.12,.12)*dt;d.vx=Math.max(-.4,Math.min(.4,d.vx));d.vy=Math.max(-.16,Math.min(.16,d.vy));
     if(d.vur>0)d.vur-=dt;if(d.atesGor>0)d.atesGor-=dt;
     d.atesT-=dt;if(d.atesT<=0&&!D.olu){d.atesT=rnd(2.6,5);d.atesGor=.18;SES.dronAtes();setTimeout(()=>{if(d.yok<=0&&D.oyunda&&!D.dur)hasarAl(8)},180)}
   }
@@ -578,7 +595,7 @@ function silahSec(id){
   kartlar();
 }
 async function oynaTik(){
-  sesHazir();
+  sesHazir();sensorIzni();
   if(D.basladi){menuKapat();return}
   let durum='prompt';try{durum=(await navigator.permissions.query({name:'camera'})).state}catch(e){}
   if(durum==='granted')baslat();else panel('pIzin');
@@ -589,7 +606,7 @@ async function baslat(){
   const ok=await kameraAc();
   b.disabled=false;b.firstElementChild.textContent=ok?'KAMERAYI AÇ':'TEKRAR DENE';
   if(!ok){panel('pIzin');return}                       // anlasilir uyari #hata icinde, siyah ekran yok
-  D.basladi=true;menuKapat();document.body.classList.add('oynuyor');D.oyunda=true;
+  sensorIzni();D.basladi=true;menuKapat();document.body.classList.add('oynuyor');D.oyunda=true;
   if(AYAR.silah!==W.id&&!(AYAR.silah==='tufek'&&!rifleHazir))silahDegistir();
   try{const r=document.documentElement;(r.requestFullscreen||r.webkitRequestFullscreen).call(r)}catch(e){}
   try{await screen.orientation.lock('landscape')}catch(e){}
