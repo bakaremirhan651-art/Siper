@@ -335,12 +335,34 @@ function hataMetni(e){
   if(n==='NotReadableError')return 'Kamera başka bir uygulama tarafından kullanılıyor. Diğer uygulamaları kapat.';
   return 'Kamera açılamadı: '+(n||'bilinmeyen hata');
 }
+/* genis aci (0.6x) lens yerine ana arka kamerayi sec, zoom'u 1x'e al */
+async function anaKamera(st){
+  try{
+    const tr=st.getVideoTracks()[0],ayar=tr.getSettings?tr.getSettings():{};
+    if(ayar.facingMode!=='user'){
+      const liste=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+      const genis=/ultra|wide|geni[sş]/i,on=/front|user|selfie|[oö]n/i;
+      const cur=liste.find(d=>d.deviceId===ayar.deviceId);
+      if(cur&&genis.test(cur.label)){
+        const ana=liste.find(d=>d.label&&!genis.test(d.label)&&!on.test(d.label)&&/back|rear|arka|environment/i.test(d.label))||liste.find(d=>d.label&&!genis.test(d.label)&&!on.test(d.label));
+        if(ana&&ana.deviceId!==cur.deviceId){
+          const st2=await navigator.mediaDevices.getUserMedia({video:{deviceId:{exact:ana.deviceId}},audio:false});
+          st.getTracks().forEach(t=>t.stop());st=st2;
+        }
+      }
+    }
+    const t=st.getVideoTracks()[0],cap=t.getCapabilities?t.getCapabilities():{};
+    if(cap.zoom&&cap.zoom.min<1)await t.applyConstraints({advanced:[{zoom:1}]}).catch(()=>{});
+  }catch(e){}
+  return st;
+}
 async function kameraAc(){
   $('#hata').textContent='';
   try{
     let st;
     try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})}
     catch(e){if(e&&(e.name==='OverconstrainedError'||e.name==='NotFoundError'))st=await navigator.mediaDevices.getUserMedia({video:true,audio:false});else throw e}
+    st=await anaKamera(st);
     cam.srcObject=st;await cam.play().catch(()=>{});
     return true;
   }catch(e){$('#hata').textContent=hataMetni(e);return false}
@@ -607,8 +629,8 @@ function dongu(now){
     dip=Math.sin(Math.min(1,r)*Math.PI)*.11;pitch=-Math.sin(Math.min(1,r)*Math.PI)*.35;yaw=Math.sin(Math.min(1,r)*Math.PI)*.15;
     if(P.mag){const q=r<.2?0:r<.4?(r-.2)/.2:r<.7?1:r<.9?1-(r-.7)/.2:0;P.mag.position.set(MAG0.x,MAG0.y-q*14,MAG0.z)}
     if(r>=1){D.reload=0;D.ammo=W.max;if(P.mag)P.mag.position.copy(MAG0);arayuz()}}
-  gun.position.set(gun.userData.p0.x+bx-SN.lean*.05+(D.tepme*.004)*Math.sin(s*60),gun.userData.p0.y+by-dip-D.tepme*.006,gun.userData.p0.z+D.tepme*W.kz);
-  const ln=Math.max(-.7,Math.min(.7,SN.lean*.9));tmpE.set(pitch+D.tepme*W.kick,yaw,D.tepme*.02+ln);hedefQ.setFromEuler(tmpE);gun.quaternion.copy(gun.userData.q0).multiply(hedefQ);
+  gun.position.set(gun.userData.p0.x+bx+SN.lean*.05+(D.tepme*.004)*Math.sin(s*60),gun.userData.p0.y+by-dip-D.tepme*.006,gun.userData.p0.z+D.tepme*W.kz);
+  const ln=Math.max(-.7,Math.min(.7,-SN.lean*.9));tmpE.set(pitch+D.tepme*W.kick,yaw,D.tepme*.02+ln);hedefQ.setFromEuler(tmpE);gun.quaternion.copy(gun.userData.q0).multiply(hedefQ);
   // slide + tetik
   D.slideK=Math.max(0,D.slideK-dt*7);D.trigK=Math.max(0,D.trigK-dt*10);
   const bos=D.ammo<=0&&D.reload===0;
