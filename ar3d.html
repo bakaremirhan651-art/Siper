@@ -490,6 +490,7 @@ addEventListener('deviceorientation',ev=>{
   if(SN.y0===null){SN.y0=SN.yaw;SN.p0=SN.pit}SN.var=true;
 });
 async function sensorIzni(){try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission)await DeviceOrientationEvent.requestPermission()}catch(e){}}
+function sensorSifirla(){if(SN.var){SN.y0=SN.yaw;SN.p0=SN.pit}SN.dy=0;SN.dp=0}
 const dar=a=>((a+540)%360)-180;
 window.sensor=SN;
 
@@ -692,7 +693,7 @@ async function baslat(){
   const ok=await kameraAc();
   b.disabled=false;b.firstElementChild.textContent=ok?'KAMERAYI AÇ':'TEKRAR DENE';
   if(!ok){panel('pIzin');return}                       // anlasilir uyari #hata icinde, siyah ekran yok
-  sensorIzni();D.basladi=true;menuKapat();document.body.classList.add('oynuyor');D.oyunda=true;
+  sensorSifirla();if(typeof dronlariKur==='function')dronlariKur();sensorIzni();D.basladi=true;menuKapat();document.body.classList.add('oynuyor');D.oyunda=true;
   if(AYAR.silah!==W.id&&!(AYAR.silah==='tufek'&&!rifleHazir))silahDegistir();
   try{const r=document.documentElement;Promise.resolve((r.requestFullscreen||r.webkitRequestFullscreen).call(r)).catch(()=>{})}catch(e){}
   try{await screen.orientation.lock('landscape')}catch(e){}

@@ -101,9 +101,10 @@ function remove(d){
 function spawn(d,hp){
   if(!d.g)build(d);const i=d.idx||0;
   d.s=rnd(.95,1.3);d.hp=hp;d.maxHp=hp;d.life=rnd(0,20);d.yok=0;
-  d.th0=-.62+i*.6+rnd(-.12,.12);d.A=rnd(.22,.5);d.w=rnd(.22,.5)*(Math.random()<.5?-1:1);d.p1=rnd(0,6.28);
+  d.th0=-.42+i*.42+rnd(-.08,.08);d.A=rnd(.22,.5);d.w=rnd(.22,.5)*(Math.random()<.5?-1:1);d.p1=rnd(0,6.28);
   d.r0=rnd(7,11);d.rA=rnd(1.5,3.2);d.rw=rnd(.2,.42);d.p2=rnd(0,6.28);
   d.h0=rnd(.1,1.6);d.hA=rnd(.4,1);d.hw=rnd(.3,.7);d.p3=rnd(0,6.28);
+  d.yo=sn.dy*D2R;d.po=Math.tan(clamp(sn.dp,-60,60)*D2R);   // kamera su an nereye bakiyorsa dron orada dogar
   d.dodge=0;d.dTarget=0;d.dodgeT=rnd(1,3);d.ko.set(0,0,0);d.kv.set(0,0,0);d.v.set(0,0,0);
   d.atesT=rnd(2.2,4.5);d.hitT=0;d.shake=0;d.smokeT=0;d.first=true;d.lock=0;d.haloKick=0;
   d.g.visible=true;d.flash.visible=false;d.flashMat.opacity=0;
@@ -114,7 +115,7 @@ function updateDrone(d,dt){
   d.dodgeT-=dt;if(d.dodgeT<=0){d.dodgeT=rnd(1.5,3.4);d.dTarget=(Math.random()<.5?-1:1)*rnd(.22,.5)}   // yanal kacis manevrasi
   d.dTarget*=Math.max(0,1-dt*.5);d.dodge+=(d.dTarget-d.dodge)*Math.min(1,dt*3.2);
   d.ko.addScaledVector(d.kv,dt);d.kv.multiplyScalar(Math.max(0,1-dt*3));d.ko.multiplyScalar(Math.max(0,1-dt*1.2));
-  const th=d.th0+d.A*Math.sin(d.w*t+d.p1)+d.dodge,r=d.r0+d.rA*Math.sin(d.rw*t+d.p2),h=d.h0+d.hA*Math.sin(d.hw*t+d.p3)+Math.sin(t*2.3+d.p1)*.06;
+  const th=d.th0+d.yo+d.A*Math.sin(d.w*t+d.p1)+d.dodge,r=d.r0+d.rA*Math.sin(d.rw*t+d.p2),h=d.h0+r*d.po+d.hA*Math.sin(d.hw*t+d.p3)+Math.sin(t*2.3+d.p1)*.06;
   const nx=r*Math.sin(th)+d.ko.x,ny=h+d.ko.y,nz=-r*Math.cos(th)+d.ko.z;
   if(d.first){d.pos.set(nx,ny,nz);d.first=false}
   _a.set((nx-d.pos.x)/dt,(ny-d.pos.y)/dt,(nz-d.pos.z)/dt);d.v.lerp(_a,Math.min(1,dt*6));d.pos.set(nx,ny,nz);
