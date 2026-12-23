@@ -229,6 +229,8 @@ body.menuAcik .don{display:none!important}
 import * as THREE from 'three';
 import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {createDrones} from './js/drone3d.js';
 
 const $=s=>document.querySelector(s);
 const DRON_CAN=3, DRON_SAYISI=3;
@@ -238,6 +240,7 @@ const SILAHLAR={
 };
 let W=SILAHLAR.tabanca;const AMMO={tabanca:17,tufek:30};
 const D={basili:false,ammo:17,hp:100,kills:0,reload:0,zoom:1,zoomHedef:1,son:0,oyunda:false,olu:false,t:0,slideK:0,trigK:0,tepme:0,flashT:0,sarsintiT:0};
+let D3=null;
 window.oyun=D;                      // test icin durum
 D.P=null;D.DR=null;
 
@@ -374,7 +377,7 @@ async function kameraAc(){
 /* ---------------- 3B SAHNE ---------------- */
 const glc=$('#gl');
 const R=new THREE.WebGLRenderer({canvas:glc,antialias:true,alpha:true,powerPreference:'high-performance'});
-R.setClearColor(0x000000,0);R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
+R.setClearColor(0x000000,0);R.autoClear=false;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(48,2,.01,50);
 const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=1.3;
@@ -471,7 +474,7 @@ function silahDegistir(){
 }
 function boyutla(){
   const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
-  R.setPixelRatio(dpr);R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  R.setPixelRatio(dpr);R.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(D3)D3.resize(w/h);
   fxc.width=fxc2.width=Math.round(w*dpr);fxc.height=fxc2.height=Math.round(h*dpr);FX.dpr=dpr;FX.w=w;FX.h=h;
 }
 
@@ -493,19 +496,15 @@ window.sensor=SN;
 /* ---------------- 2B EFEKT KATMANI ---------------- */
 const fxc=$('#fx'),X=fxc.getContext('2d'),fxc2=$('#fx2'),Y=fxc2.getContext('2d');
 const FX={dpr:1,w:1,h:1,parts:[],izler:[],halka:[],isaret:0,isaretKirmizi:false};
-const droneImg=new Image();droneImg.src='drone.webp';
 const DR=[];
+D3=createDrones(THREE,{mergeGeometries,env:scene.environment,sn:SN,
+  onBolt:()=>{if(D.oyunda&&!D.dur&&!D.olu&&!D.online)hasarAl(8)},      // lazer izi oyuncuya ulasinca hasar (dt tabanli ucus, duraklatinca durur)
+  onFire:()=>SES.dronAtes()});
+D3.baglan(()=>DR,()=>!D.olu&&!D.online);D3.resize(innerWidth/innerHeight);D.D3=D3;D.DR=DR;
 function dronYarat(d){
-  d.x=rnd(-.8,.8);d.y=rnd(-.55,.2);d.s=rnd(.8,1.3);d.hp=DRON_CAN;d.vx=rnd(-.25,.25)*(Math.random()<.5?-1:1);d.vy=rnd(-.1,.1);
-  d.ph=rnd(0,6.28);d.atesT=rnd(2,4.5);d.yok=0;d.vur=0;d.hasarT=0;return d;
+  D3.spawn(d,DRON_CAN);return d;
 }
-function dronlariKur(){DR.length=0;for(let i=0;i<DRON_SAYISI;i++)DR.push(dronYarat({}))}
-function dronEkran(d){ // ekran koordinati (zoom ile)
-  const z=D.zoom,cx=FX.w/2,cy=FX.h/2,u=Math.min(FX.w,FX.h*1.6);
-  const w=FX.h*.30*d.s*z, h=w*360/206*.62;       // drone gorseli oranli
-  const pd=FX.w/62;   // 1 derece = kac piksel
-  return {x:cx+(d.x*FX.w*.5-SN.dy*pd)*z+Math.sin(D.t*.9+d.ph)*FX.h*.02*z,y:cy+(d.y*FX.h*.5+SN.dp*pd)*z+Math.cos(D.t*1.3+d.ph)*FX.h*.015*z,w:FX.h*.28*d.s*z,r:FX.h*.075*d.s*z};
-}
+function dronlariKur(){for(const d of DR)D3.remove(d);D3.sifirla();DR.length=0;for(let i=0;i<DRON_SAYISI;i++)DR.push(dronYarat({idx:i}))}
 function parcacik(x,y,n,renk,hiz,omur,boy){
   for(let i=0;i<n&&FX.parts.length<260;i++){const a=rnd(0,6.28),v=rnd(.3,1)*hiz;FX.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,o:omur*rnd(.6,1),c:renk,b:boy*rnd(.6,1.2)})}
 }
@@ -515,16 +514,12 @@ function patlama(x,y,b){
 }
 function fxCiz(dt){
   X.setTransform(FX.dpr,0,0,FX.dpr,0,0);X.clearRect(0,0,FX.w,FX.h);Y.setTransform(FX.dpr,0,0,FX.dpr,0,0);Y.clearRect(0,0,FX.w,FX.h);
-  // droneler
-  for(const d of (D.online?[]:DR)){
-    if(d.yok>0)continue;const e=dronEkran(d);
-    const ar=droneImg.naturalHeight?droneImg.naturalHeight/droneImg.naturalWidth:1.75;const w=e.w,h=w*ar;
-    if(droneImg.complete&&droneImg.naturalWidth){X.save();X.translate(e.x,e.y);X.rotate(Math.sin(D.t*1.1+d.ph)*.06);
-      X.globalAlpha=d.vur>0?.55:1;X.drawImage(droneImg,-w/2,-h/2,w,h);X.restore()}
-    // kirmizi isaret ve can
-    X.fillStyle='#ff3b2f';X.beginPath();X.moveTo(e.x-7,e.y-h/2-18);X.lineTo(e.x+7,e.y-h/2-18);X.lineTo(e.x,e.y-h/2-6);X.fill();
-    if(d.hp<DRON_CAN){X.fillStyle='#0008';X.fillRect(e.x-18,e.y-h/2-26,36,3);X.fillStyle='#ff3b2f';X.fillRect(e.x-18,e.y-h/2-26,36*d.hp/DRON_CAN,3)}
-    if(d.atesGor>0){X.strokeStyle='rgba(255,60,40,'+d.atesGor*4+')';X.lineWidth=2;X.beginPath();X.moveTo(e.x,e.y);X.lineTo(FX.w/2+rnd(-30,30),FX.h);X.stroke()}
+  // 3B dronlarin ustunde kirmizi isaret + can cubugu
+  if(!D.online)for(const d of DR){
+    if(d.yok>0||!d.g)continue;const q=D3.ekran(d);if(!q.vis)continue;
+    const x=(q.x*.5+.5)*FX.w,y=(-q.y*.5+.5)*FX.h;
+    Y.fillStyle='#ff3b2f';Y.beginPath();Y.moveTo(x-7,y-18);Y.lineTo(x+7,y-18);Y.lineTo(x,y-6);Y.fill();
+    if(d.hp<DRON_CAN){Y.fillStyle='#0008';Y.fillRect(x-18,y-26,36,3);Y.fillStyle='#ff3b2f';Y.fillRect(x-18,y-26,36*d.hp/DRON_CAN,3)}
   }
   // mermi izleri (tracer)
   for(let i=FX.izler.length-1;i>=0;i--){const z=FX.izler[i];z.t+=dt;if(z.t>z.o){FX.izler.splice(i,1);continue}
@@ -588,13 +583,11 @@ function ates(){
   const mz=namluEkran(),cx=FX.w/2,cy=FX.h/2;
   FX.izler.push({x0:mz.x,y0:mz.y,x1:cx,y1:cy,t:0,o:.09});
   parcacik(mz.x,mz.y,5,'#ffd27a',FX.h*.5,.18,FX.h*.006);
-  let vurdu=null,enYakin=1e9;
-  for(const d of (D.online?[]:DR)){if(d.yok>0)continue;const e=dronEkran(d);const dist=Math.hypot(e.x-cx,e.y-cy);if(dist<e.r*1.25&&dist<enYakin){enYakin=dist;vurdu=d}}
-  if(vurdu){
-    const e=dronEkran(vurdu);vurdu.hp--;vurdu.vur=.12;
-    parcacik(e.x,e.y,14,'#ffd84a',FX.h*.8,.35,FX.h*.007);parcacik(e.x,e.y,6,'#fff',FX.h*.5,.2,FX.h*.005);
+  const hh=D.online?null:D3.hit();            // gercek 3B konuma gore Raycaster
+  if(hh){
+    const vurdu=hh.d;vurdu.hp--;D3.vur(vurdu,hh.point,hh.dir);
     FX.isaret=.16;FX.isaretKirmizi=vurdu.hp<=0;SES.isabet();
-    if(vurdu.hp<=0){vurdu.yok=1.6;D.kills++;patlama(e.x,e.y,FX.h*.2);SES.patla();titret(40);arayuz()}
+    if(vurdu.hp<=0){vurdu.yok=1.6;D.kills++;D3.patlat(vurdu);SES.patla();titret(40);arayuz()}
   }
   if(D.online)oVur();
   if(D.ammo===0)setTimeout(doldur,350);
@@ -655,17 +648,11 @@ function dongu(now){
   // namlu alevi
   if(D.flashT>0){D.flashT-=dt;const a=Math.min(1,Math.max(0,D.flashT/.06));flashMesh.material.opacity=a;mzLight.intensity=9*a;mzLight.position.copy(muzzleA.getWorldPosition(tmpV));
     if(D.flashT<=0){flashMesh.visible=false;mzLight.intensity=0}}
-  // droneler
-  for(const d of (D.online?[]:DR)){
-    if(d.yok>0){d.yok-=dt;if(d.yok<=0)dronYarat(d);continue}
-    d.x+=d.vx*dt;d.y+=d.vy*dt;if(Math.abs(d.x)>.9)d.vx*=-1;if(d.y<-.65||d.y>.35)d.vy*=-1;
-    d.vx+=rnd(-.25,.25)*dt;d.vy+=rnd(-.2,.2)*dt;d.vx=Math.max(-.4,Math.min(.4,d.vx));d.vy=Math.max(-.22,Math.min(.22,d.vy));
-    if(d.vur>0)d.vur-=dt;if(d.atesGor>0)d.atesGor-=dt;
-    d.atesT-=dt;if(d.atesT<=0&&!D.olu&&!D.online){d.atesT=rnd(2.6,5);d.atesGor=.18;d.hasarT=.18;SES.dronAtes()}
-    if(d.hasarT>0){d.hasarT-=dt;if(d.hasarT<=0&&D.oyunda&&!D.dur&&!D.olu&&!D.online)hasarAl(8)}   // dt tabanli: duraklatma/oyun yenileme/olumde iptal olur
-  }
+  // droneler (3B)
+  for(const d of DR)if(d.yok>0){d.yok-=dt;if(d.yok<=0)dronYarat(d)}
+  D3.guncelle(dt,D.online);
   kovanGuncelle(dt);
-  R.render(scene,camera);fxCiz(dt);
+  R.clear();D3.ciz(R,D.zoom,R.domElement.height);R.clearDepth();R.render(scene,camera);fxCiz(dt);
 }
 
 /* ---------------- BASLAT ---------------- */
